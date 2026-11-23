@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GRIDWAVE — Football Analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -833,6 +833,77 @@
   @media (max-width: 700px){
     .sport-switch{ top:10px; }
     .sport-switch button{ padding:.5em 1.2em; }
+  }
+
+  /* ================= PHONE LAYOUT (≤640px) =================
+     App-style: the main tabs become a bottom tab bar (TEAMS · VAULT · RESEARCH · MY LIST · MORE),
+     PLAYERS / MARKETS / METRICS move into the MORE sheet, and the RESEARCH and VAULT sub-tabs become
+     a swipeable pill row pinned under the top edge. Desktop is untouched: the icons, MORE button and
+     sheet are hidden above 640px. The tab-bar markup (icons, MORE) is added by mobileNav() below. */
+  nav.tabs .mi, nav.tabs .m-more, .m-sheet{ display:none; }
+  @media (max-width:640px){
+    body{ padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)); }
+    .hero{ height:150px; }
+    .hero h1{ font-size:2.1rem; }
+    .hero-sub{ display:none; }
+    nav.tabs:not(.subtabs){
+      position:fixed; top:auto; left:0; right:0; bottom:0; z-index:40;
+      display:grid; grid-template-columns:repeat(5, 1fr); gap:0;
+      padding:4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+      overflow:visible; border-bottom:0; border-top:1px solid var(--grid-line);
+      background:rgba(8,9,11,.9);
+    }
+    body.sport-nba nav.tabs.nfl-only, body:not(.sport-nba) nav.tabs.nba-only{ display:none !important; }
+    nav.tabs:not(.subtabs) button{
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+      min-height:52px; padding:6px 2px; border:0; border-radius:10px;
+      font-size:.56rem; letter-spacing:.06em; white-space:nowrap; color:var(--text-dim);
+    }
+    nav.tabs:not(.subtabs) button.m-overflow{ display:none; }
+    nav.tabs:not(.subtabs) button.active{ color:var(--cyan); background:rgba(0,240,255,.08); border:0; text-shadow:0 0 8px rgba(0,240,255,.5); }
+    nav.tabs .mi{ display:block; width:22px; height:22px; }
+    nav.tabs .mi svg{ width:100%; height:100%; display:block; }
+    nav.tabs .m-more{ display:flex; }
+    nav.tabs.subtabs{
+      position:sticky; top:0; z-index:30; display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px;
+      padding:8px 10px calc(8px); justify-content:flex-start; scrollbar-width:none;
+      padding-top:calc(8px + env(safe-area-inset-top, 0px));
+      background:rgba(8,9,11,.97); border-bottom:1px solid var(--grid-line);
+    }
+    nav.tabs.subtabs button{ flex:none; border:1px solid var(--grid-line); border-radius:999px; padding:.6em 1em; font-size:.66rem; min-height:36px; }
+    nav.tabs.subtabs button.active{ border-color:var(--cyan); background:rgba(0,240,255,.1); }
+    /* VAULT sub-tabs: one swipeable pill row */
+    #view-edge .search-row:has(> .vault-subtab){ flex-wrap:nowrap; overflow-x:auto; gap:6px; scrollbar-width:none; margin-inline:-10px; padding-inline:10px; }
+    #view-edge .search-row:has(> .vault-subtab)::-webkit-scrollbar{ display:none; }
+    .vault-subtab{ flex:none; border-radius:999px; min-height:40px; white-space:nowrap; }
+    /* controls: full-width, thumb-sized */
+    main .search-row select, main .search-row input[type="text"], main .search-row input:not([type]){ flex:1 1 140px; min-height:44px; font-size:16px; }
+    main .search-row .action{ min-height:44px; }
+    .license-bar input{ flex:1 1 100%; min-height:44px; font-size:16px; }
+    .license-bar .action{ min-height:44px; flex:1; }
+    /* MORE sheet */
+    .m-sheet{ position:fixed; inset:0; z-index:60; display:block; pointer-events:none; }
+    .m-sheet .m-scrim{ position:absolute; inset:0; background:rgba(0,0,0,.55); opacity:0; transition:opacity .2s var(--ease-snappy); }
+    .m-sheet .m-panel{
+      position:absolute; left:0; right:0; bottom:0; background:var(--bg-panel); border-top:1px solid var(--cyan);
+      border-radius:16px 16px 0 0; padding:10px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+      transform:translateY(105%); transition:transform .28s cubic-bezier(.16,1,.3,1);
+    }
+    .m-sheet.open{ pointer-events:auto; }
+    .m-sheet.open .m-scrim{ opacity:1; }
+    .m-sheet.open .m-panel{ transform:none; }
+    .m-sheet .m-grab{ width:40px; height:4px; border-radius:2px; background:var(--grid-line); margin:2px auto 12px; }
+    .m-sheet .m-title{ font-family:var(--font-display); font-size:.62rem; letter-spacing:.12em; color:var(--text-dim); margin:0 4px 8px; }
+    .m-sheet .m-item{
+      display:flex; align-items:center; gap:14px; width:100%; min-height:52px; padding:10px 12px; margin-bottom:6px;
+      background:var(--bg-panel-2); border:1px solid var(--grid-line); border-radius:12px; color:var(--text-hi);
+      font-family:var(--font-display); font-size:.8rem; letter-spacing:.08em; text-align:left; cursor:pointer;
+    }
+    .m-sheet .m-item.active{ border-color:var(--cyan); color:var(--cyan); }
+    .m-sheet .m-item svg{ width:22px; height:22px; flex:none; }
+  }
+  @media (max-width:640px) and (prefers-reduced-motion: reduce){
+    .m-sheet .m-panel, .m-sheet .m-scrim{ transition:none; }
   }
 </style>
 </head>
@@ -1886,6 +1957,67 @@
   }
   document.querySelectorAll('nav.tabs button[data-view]').forEach(btn=> btn.addEventListener('click', ()=> showView(btn.dataset.view)));
   $('#grp-research').addEventListener('click', ()=>{ const b = document.querySelector('#subnav button[data-view="' + lastResearch + '"]'); if(b) b.click(); });
+
+  /* ---------------- phone tab bar ----------------
+     Adds an icon to every main tab and a MORE button + bottom sheet for the tabs that don't fit.
+     The original buttons keep their data-view / ids, so all the existing tab wiring still works;
+     the sheet just clicks them. CSS shows all of this only at ≤640px. */
+  (function mobileNav(){
+    const svg = d=> `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const ICON = {
+      teams:   svg('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'),
+      vault:   svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7M12 17v-1.8M15.2 12H17M7 12h1.8"/>'),
+      research:svg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/>'),
+      mylist:  svg('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
+      players: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>'),
+      markets: svg('<path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7"/>'),
+      metrics: svg('<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>'),
+      more:    svg('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>')
+    };
+    const keyOf = b=> b.id && b.id.includes('research') ? 'research' : ({ edge: 'vault' }[b.dataset.view] || b.dataset.view || b.dataset.nbaView || '');
+    const PRIMARY = ['teams', 'vault', 'research', 'mylist'];
+    document.querySelectorAll('nav.tabs:not(.subtabs)').forEach(nav=>{
+      const overflow = [];
+      nav.querySelectorAll('button').forEach(b=>{
+        const k = keyOf(b), label = b.textContent.trim();
+        b.innerHTML = `<span class="mi">${ICON[k] || ''}</span><span class="ml">${label}</span>`;
+        if(!PRIMARY.includes(k)){ b.classList.add('m-overflow'); overflow.push({ b, k, label }); }
+      });
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'm-more';
+      more.innerHTML = `<span class="mi">${ICON.more}</span><span class="ml">MORE</span>`;
+      nav.appendChild(more);
+      const sheet = document.createElement('div');
+      sheet.className = 'm-sheet'; sheet.setAttribute('aria-hidden', 'true');
+      sheet.innerHTML = `<div class="m-scrim"></div><div class="m-panel" role="dialog" aria-label="More"><div class="m-grab"></div><div class="m-title">MORE</div></div>`;
+      const panel = sheet.querySelector('.m-panel');
+      const close = ()=>{ sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); };
+      overflow.forEach(({ b, k, label })=>{
+        const item = document.createElement('button');
+        item.type = 'button'; item.className = 'm-item';
+        item.innerHTML = `${ICON[k] || ''}<span>${label}</span>`;
+        item.addEventListener('click', ()=>{ close(); b.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        panel.appendChild(item);
+        b._mItem = item;
+      });
+      sheet.querySelector('.m-scrim').addEventListener('click', close);
+      document.addEventListener('keydown', e=>{ if(e.key === 'Escape') close(); });
+      more.addEventListener('click', ()=>{ sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); });
+      document.body.appendChild(sheet);
+      // MORE lights up while one of its tabs is the open view
+      const sync = ()=>{
+        let any = false;
+        overflow.forEach(({ b })=>{ const on = b.classList.contains('active'); b._mItem.classList.toggle('active', on); any = any || on; });
+        more.classList.toggle('active', any);
+      };
+      const mo = new MutationObserver(sync);
+      overflow.forEach(({ b })=> mo.observe(b, { attributes: true, attributeFilter: ['class'] }));
+      nav.querySelectorAll('button:not(.m-overflow)').forEach(b=>{
+        if(b !== more) b.addEventListener('click', ()=>{ if(window.matchMedia('(max-width:640px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      });
+      sync();
+    });
+  })();
 
   /* ---------------- clock ---------------- */
   function tickClock(){
