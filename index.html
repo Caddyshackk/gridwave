@@ -983,7 +983,8 @@
   <button data-view="record">MODEL RECORD</button>
 </nav>
 <nav class="tabs nba-only" id="nba-nav">
-  <button data-nba-view="teams" class="active">TEAMS</button>
+  <button data-nba-view="picks" class="active">PICKS</button>
+  <button data-nba-view="teams">TEAMS</button>
   <button data-nba-view="vault">VAULT</button>
   <button id="nba-grp-research" type="button">RESEARCH</button>
   <button data-nba-view="mylist">MY LIST</button>
@@ -1588,7 +1589,16 @@
   </div>
 
   <!-- TEAMS (free) -->
-  <section id="nba-view-teams" class="nba-view active">
+  <!-- PICKS: answer-first view of tonight -->
+  <section id="nba-view-picks" class="nba-view active">
+    <div class="panel-title"><h2>TONIGHT'S PICKS</h2><div class="rule"></div><span class="tag">start here</span></div>
+    <div class="pk-intro">Tonight's strongest player props, each with the line, our projection and the reasons in plain English.
+      Tap <b>Full breakdown</b> on any pick for the stats behind it, or open the <b>VAULT</b> to shop game by game.</div>
+    <div class="search-row"><button class="action" id="nba-picks-load" type="button">LOAD TONIGHT'S PICKS</button></div>
+    <div id="nba-picks-results"><div class="empty">Unlock with your license key above, then load tonight's picks.</div></div>
+  </section>
+
+  <section id="nba-view-teams" class="nba-view">
     <div class="panel-title"><h2>THE SLATE</h2><div class="rule"></div><span class="tag">live · espn</span></div>
     <div id="nba-ticker" class="ticker"><div class="loading">Pulling the NBA scoreboard…</div></div>
 
@@ -6182,7 +6192,7 @@
   let slate = null;                 // { day, games, season, calendar }
   let proj = null;                  // { day, rows, prior, cur, meta }
   let projLoading = null;
-  let activeView = 'teams';
+  let activeView = 'picks';
   const propsCache = {};            // espn game id → parsed props
   let oddsEvents = null;
 
@@ -6713,9 +6723,9 @@
     if (propsDiag.directFailed && propsDiag.errors) return 'Couldn\'t reach ESPN\'s props feed (through the worker or directly). Try REFRESH in a minute.';
     return 'No props posted for this slate yet (books post them the day of).';
   }
-  function propLegs(){
+  function propLegs(marketOverride){
     const legs = [];
-    const market = $('#nba-parlay-market').value;
+    const market = marketOverride !== undefined ? marketOverride : $('#nba-parlay-market').value;
     slate.games.forEach(g => {
       const props = propsCache[g.id]; if (!props) return;
       const players = proj.rows.filter(r => r.game.id === g.id);
@@ -6811,6 +6821,79 @@
     });
   }
 
+  /* ---------------- PICKS: tonight's best props, answer first ----------------
+     The same qualified legs the PARLAYS builder uses (real DraftKings line via ESPN, 58%+ chance
+     given their game-to-game swing, 24+ min, 6+ of last 10, grade backs the side), across every
+     market, phrased as bets with plain-English reasons. Plus the best 2-leg cross-game parlay.
+     When no lines are posted yet, falls back to the best situation grades with projections only. */
+  const NBA_PICKS = { top: 10 };
+  const NBA_PLAIN = { 'BIG EDGE': 'Projection well past the line', 'GREAT MATCHUP': 'Defense gives up a lot to his position',
+    'TOUGH MATCHUP': 'Tough defense for his position', 'HOT L10': 'Hit in 8+ of his last 10', 'MINUTES BUMP': 'More minutes with teammates out' };
+  const NBA_STAT_WORD = { pts: 'POINTS', reb: 'REBOUNDS', ast: 'ASSISTS', fg3m: 'THREES', pr: 'PTS + REB', pa: 'PTS + AST', pra: 'PTS + REB + AST' };
+  function nbaPickCard(l, i){
+    const r = l.r, side = l.over ? 'OVER' : 'UNDER';
+    const hits = l.over ? l.hr.hits : l.hr.n - l.hr.hits;
+    const why = [...l.why.filter(w=> w !== 'HOT L10').map(w=> NBA_PLAIN[w] || w), `${side === 'OVER' ? 'Over' : 'Under'} in ${hits} of last ${l.hr.n}`];
+    return `<div class="pk-card">
+      <div class="pk-top">${avatar(r)}<div class="pk-who"><div class="nm">${esc(r.a.name)}</div><div class="gm">${esc(r.team.abbr)} · ${r.home ? 'vs' : '@'} ${esc(r.opp.abbr)} · ${Math.round(r.projMin)} min</div></div>
+        <div style="text-align:right">${gradeBadge(legGrade(l), true)}<div class="pk-rank" style="margin-top:4px">#${i + 1} TONIGHT</div></div></div>
+      <div class="pk-bet"><span class="mk">${NBA_STAT_WORD[l.p.stat] || LABEL[l.p.stat]} · ${side} ${l.p.line}</span><span><span class="odds" style="margin:0 6px 0 0">proj</span><span class="val">${f1(l.projV)}</span><span class="odds">${Math.round(l.prob * 100)}%</span></span></div>
+      <div class="pk-why">${[...new Set(why)].map(w=> `<span>${w}</span>`).join('')}</div>
+      <button type="button" class="pk-more" data-stat="${['pr', 'pa'].includes(l.p.stat) ? 'pra' : l.p.stat}" data-id="${esc(String(r.a.id))}">Full breakdown →</button>
+    </div>`;
+  }
+  async function renderNbaPicks(force){
+    const box = $('#nba-picks-results');
+    const p = await ensureProjections(force, '#nba-picks-results'); if (!p) return;
+    if (proj.noGames) { box.innerHTML = '<div class="empty">No NBA games on this date.</div>'; return; }
+    if (slate.games.some(g => !propsCache[g.id])) {
+      box.innerHTML = '<div class="loading">Pulling tonight\'s lines…</div>';
+      try { await loadAllEspnProps((d, t) => { box.innerHTML = `<div class="loading">Pulling tonight's lines… ${d}/${t}</div>`; }); }
+      catch (e) { lockedOrError(box, e, 'lines'); return; }
+    }
+    const legs = propLegs('').slice(0, NBA_PICKS.top);
+    let html = '';
+    if (legs.length) {
+      html += `<div class="pk-h">TOP PROPS</div><div class="pk-sub">Every pick has a real line (DraftKings via ESPN), a projection that clears it with a 58%+ chance, rotation minutes, a 6-of-10 recent record on that side, and a situation grade that agrees.</div>`;
+      html += `<div class="pk-grid">${legs.map((l, i)=> nbaPickCard(l, i)).join('')}</div>`;
+      // best 2-leg parlay: the two highest-scoring legs from different games
+      const a = legs[0], b = legs.find(x=> x.gameId !== a.gameId);
+      if (b) {
+        const pr = a.prob * b.prob;
+        const legTxt = l=> `${esc(l.r.a.name)} <small style="color:var(--text-dim)">${esc(l.r.team.abbr)}</small> ${l.over ? 'over' : 'under'} ${l.p.line} ${LABEL[l.p.stat]}`;
+        html += `<div class="pk-h">BEST 2-LEG PARLAY</div><div class="pk-sub">The two strongest picks from different games.</div>
+          <div class="pk-parlay"><div class="leg"><span>${legTxt(a)}</span><span>${Math.round(a.prob*100)}%</span></div><div class="leg"><span>${legTxt(b)}</span><span>${Math.round(b.prob*100)}%</span></div>
+          <div class="tot">Both hit about <b>${Math.round(pr*100)}%</b> of the time if the legs are independent · fair odds <b>${pr >= 0.5 ? '-' + Math.round(pr/(1-pr)*100) : '+' + Math.round((1-pr)/pr*100)}</b>. Take it only at a better price than that.</div></div>`;
+      }
+    } else {
+      // no lines yet (or nothing qualifies): best situations by grade, projection only
+      const spots = [];
+      ['pts', 'reb', 'ast'].forEach(stat=>{
+        const g = gradesFor(stat);
+        proj.rows.filter(r=> !r.out && r.projMin >= 24 && g.get(r)).sort((x, y)=> g.get(y).composite - g.get(x).composite).slice(0, 3)
+          .forEach(r=> spots.push({ r, stat, gr: g.get(r) }));
+      });
+      html += `<div class="pk-h">BEST SPOTS TONIGHT</div><div class="pk-sub">${slate.games.some(g => propsCache[g.id] && propsCache[g.id].length) ? 'No props cleared every check tonight, so here are the best situation grades instead.' : 'Lines aren\'t posted yet, so here are the best situation grades. Check back closer to tip-off for props.'}</div>`;
+      html += `<div class="pk-grid">${spots.map(x=> `<div class="pk-card">
+        <div class="pk-top">${avatar(x.r)}<div class="pk-who"><div class="nm">${esc(x.r.a.name)}</div><div class="gm">${esc(x.r.team.abbr)} · ${x.r.home ? 'vs' : '@'} ${esc(x.r.opp.abbr)} · ${Math.round(x.r.projMin)} min</div></div><div>${gradeBadge(x.gr, true)}</div></div>
+        <div class="pk-bet"><span class="mk">${NBA_STAT_WORD[x.stat]} · NO LINE YET</span><span><span class="odds" style="margin:0 6px 0 0">proj</span><span class="val">${f1(x.r.proj[x.stat])}</span></span></div>
+        <button type="button" class="pk-more" data-stat="${x.stat}" data-id="${esc(String(x.r.a.id))}">Full breakdown →</button></div>`).join('')}</div>`;
+    }
+    html += `<div class="pk-note">Chances come from our projection and how much the player's stat usually swings game to game. "Fair odds" is the chance as a price, so a book offering more than that is value by our numbers. ESPN doesn't label over and under prices, so check your book's price before you bet. Every grade and rule is explained in METRICS.</div>`;
+    box.innerHTML = html;
+    box.querySelectorAll('.pk-more').forEach(b=> b.addEventListener('click', ()=> openNbaInVault(b.dataset.stat, b.dataset.id)));
+  }
+  async function openNbaInVault(stat, id){
+    $('#nba-stat').value = stat; $('#nba-team').value = '';
+    document.querySelector('.nba-subtab[data-nba-sub="rankings"]').click();
+    showNbaView('vault');
+    await new Promise(res=> setTimeout(res, 60));   // let the Vault finish drawing before opening the row
+    const r = proj.rows.find(x=> String(x.a.id) === id);
+    const row = r && [...document.querySelectorAll('#nba-rank-results .edge-row')].find(x=> (x.querySelector('.name') || x).textContent.trim() === r.a.name);
+    if (row) { toggleDetail(row, r); setTimeout(()=> row.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
+    else if (r) { const box = $('#nba-rank-results'); box.insertAdjacentHTML('afterbegin', `<div class="nba-status">${esc(r.a.name)} isn't in the top 25 for ${LABEL[stat]}; here's his breakdown:</div><div class="nba-inline">${detailHtml(r)}</div>`); }
+  }
+
   function matchupSectionHtml(r){
     if (!proj.dvp || !proj.dvp.teams[r.opp.abbr]) return '';
     const d = proj.dvp.teams[r.opp.abbr], N = proj.dvp.count;
@@ -6861,6 +6944,11 @@
     const logRows = logs.map(l => `<tr><td>${l[0] ? esc(l[0].slice(4, 6) + '/' + l[0].slice(6, 8)) : ''}</td><td>${esc(l[1] || '')}</td><td>${Math.round(l[2])}</td><td>${l[3]}</td><td>${l[4]}</td><td>${l[5]}</td><td>${l[6]}</td></tr>`).join('');
     return `<div class="edge-detail-card">
       <div class="edge-detail-head">${avatar(r).replace('class="avatar"', 'class="avatar lg"')}<div><h3>${esc(r.a.name)}</h3><div class="sub">${esc(r.team.name)} · ${r.home ? 'vs' : '@'} ${esc(r.opp.name)}</div></div></div>
+      <div class="why-card"><div class="t">TONIGHT'S PROJECTION</div>
+        <div class="pk-why">${r.out ? '<span>Listed out tonight</span>' : ['pts', 'reb', 'ast', 'fg3m'].map(s=> `<span><b style="color:var(--text-hi)">${f1(r.proj[s])}</b> ${LABEL[s]}</span>`).join('') + `<span>in <b style="color:var(--text-hi)">${Math.round(r.projMin)}</b> min</span>`}</div>
+        <ul class="nba-why">${why.slice(0, 2).map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+      <details class="gw-full"><summary>FULL BREAKDOWN</summary>
       <details class="gw-sec" open><summary>PROJECTION BREAKDOWN <span class="tag">per game</span></summary><div class="gw-sec-body">
         <div class="dvp-wrap"><table class="dvp compact"><thead><tr><th>STAT</th><th>LAST SZN</th><th>THIS SZN</th><th>WEIGHT ON THIS SZN</th><th>TONIGHT</th></tr></thead><tbody>${rows}</tbody></table></div>
         <ul class="nba-why">${why.map(x => `<li>${x}</li>`).join('')}</ul>
@@ -6870,6 +6958,7 @@
       <details class="gw-sec" ${logs.length ? 'open' : ''}><summary>GAME LOG <span class="tag">${useCur ? 'this season, last 10' : 'last season, final 10'}</span></summary><div class="gw-sec-body">
         ${logs.length ? `<div class="dvp-wrap"><table class="dvp compact"><thead><tr><th>DATE</th><th>OPP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th></tr></thead><tbody>${logRows}</tbody></table></div>` : '<div class="empty">No games on record.</div>'}
       </div></details>
+      </details>
     </div>`;
   }
 
@@ -7630,6 +7719,7 @@
   async function renderView(name, force){
     switch (name) {
       case 'teams': if (force || !slate || slate.day !== ymd(slateDate)) await refreshSlate(); loadStandings(); break;
+      case 'picks': if (proj && !force) renderNbaPicks(false); else if (!proj) $('#nba-picks-results').innerHTML = '<div class="empty">Load the picks for this date.</div>'; break;
       case 'vault': { const p = await ensureProjections(force, '#nba-gv-results'); if (p && activeView === 'vault') renderVault(); break; }
       case 'matchups': await loadTeamsMeta().catch(() => null); withData('#nba-mu-results', renderMatchupsView, force); break;
       case 'usage': withData('#nba-usage-results', renderUsage, force); break;
@@ -7659,6 +7749,7 @@
     document.addEventListener('click', e => {
       if (e.target && e.target.classList && e.target.classList.contains('nba-goto-metrics')) { e.preventDefault(); showNbaView('metrics'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     });
+    $('#nba-picks-load').addEventListener('click', async () => { await renderNbaPicks(!!proj); GW.gwFeedback($('#nba-picks-load'), !!proj); });
     $('#nba-day-prev').addEventListener('click', () => changeDay(addDays(slateDate, -1)));
     $('#nba-day-next').addEventListener('click', () => changeDay(addDays(slateDate, 1)));
     $('#nba-day-today').addEventListener('click', () => changeDay(new Date()));
