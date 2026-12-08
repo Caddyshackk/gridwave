@@ -835,6 +835,43 @@
     .sport-switch button{ padding:.5em 1.2em; }
   }
 
+  /* ================= PICKS ================= */
+  .pk-intro{ font-size:.8rem; color:var(--text-mid); line-height:1.6; margin:0 0 14px; max-width:760px; }
+  .pk-intro b{ color:var(--cyan); font-weight:600; }
+  .pk-h{ font-family:var(--font-display); font-size:.72rem; letter-spacing:.12em; color:var(--amber); margin:22px 0 4px; }
+  .pk-sub{ font-size:.7rem; color:var(--text-dim); margin:0 0 10px; }
+  .pk-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+  .pk-card{ background:var(--bg-panel); border:1px solid var(--grid-line); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .pk-card.cc{ border-color:rgba(0,240,255,.45); }
+  .pk-top{ display:flex; align-items:center; gap:12px; }
+  .pk-top .avatar{ width:52px; height:52px; }
+  .pk-who{ flex:1; min-width:0; }
+  .pk-who .nm{ font-family:var(--font-display); font-size:.95rem; color:var(--text-hi); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pk-who .gm{ font-size:.68rem; color:var(--text-dim); margin-top:2px; }
+  .pk-rank{ font-family:var(--font-display); font-size:.62rem; color:var(--text-dim); letter-spacing:.08em; }
+  .pk-bet{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; background:rgba(0,240,255,.06); border:1px solid rgba(0,240,255,.25); }
+  .pk-bet .mk{ font-family:var(--font-display); font-size:.62rem; letter-spacing:.12em; color:var(--cyan); }
+  .pk-bet .val{ font-family:var(--font-display); font-size:1.05rem; color:var(--text-hi); }
+  .pk-bet .odds{ font-size:.66rem; color:var(--text-dim); margin-left:6px; }
+  .pk-why{ display:flex; flex-wrap:wrap; gap:6px; }
+  .pk-why span{ font-size:.68rem; color:var(--text-mid); padding:3px 9px; border-radius:999px; border:1px solid var(--grid-line); background:var(--bg-panel-2); }
+  .pk-score{ font-family:var(--font-display); font-size:.95rem; color:var(--win); border:1px solid var(--win); background:rgba(0,255,150,.1); border-radius:999px; padding:2px 10px; }
+  .pk-more{ align-self:flex-start; background:none; border:0; padding:4px 0; color:var(--cyan); font-family:var(--font-display); font-size:.72rem; letter-spacing:.06em; cursor:pointer; }
+  .pk-parlay{ background:var(--bg-panel); border:1px solid var(--amber); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; max-width:620px; }
+  .pk-parlay .leg{ display:flex; justify-content:space-between; gap:10px; font-size:.8rem; color:var(--text-hi); }
+  .pk-parlay .leg span:last-child{ font-family:var(--font-display); color:var(--cyan); }
+  .pk-parlay .tot{ border-top:1px solid var(--grid-line); padding-top:8px; font-size:.74rem; color:var(--text-mid); }
+  .pk-parlay .tot b{ color:var(--amber); font-family:var(--font-display); }
+  .pk-note{ font-size:.66rem; color:var(--text-dim); margin-top:14px; line-height:1.6; }
+  /* Vault player panel: the why up top, the stats behind one toggle */
+  details.gw-full{ margin-top:14px; border-top:1px solid var(--grid-line); }
+  details.gw-full > summary{ list-style:none; cursor:pointer; padding:12px 2px 4px; font-family:var(--font-display); font-size:.74rem; letter-spacing:.1em; color:var(--cyan); }
+  details.gw-full > summary::-webkit-details-marker{ display:none; }
+  details.gw-full > summary::after{ content:' ▸'; }
+  details.gw-full[open] > summary::after{ content:' ▾'; }
+  .why-card{ margin-top:12px; padding:12px; border-radius:10px; background:rgba(0,240,255,.05); border:1px solid rgba(0,240,255,.2); }
+  .why-card .t{ font-family:var(--font-display); font-size:.62rem; letter-spacing:.12em; color:var(--cyan); margin-bottom:8px; }
+
   /* ================= PHONE LAYOUT (≤640px) =================
      App-style: the main tabs become a bottom tab bar (TEAMS · VAULT · RESEARCH · MY LIST · MORE),
      PLAYERS / MARKETS / METRICS move into the MORE sheet, and the RESEARCH and VAULT sub-tabs become
@@ -926,7 +963,8 @@
 </div>
 
 <nav class="tabs nfl-only">
-  <button data-view="teams" class="active">TEAMS</button>
+  <button data-view="picks" class="active">PICKS</button>
+  <button data-view="teams">TEAMS</button>
   <button data-view="edge">VAULT</button>
   <button id="grp-research" type="button">RESEARCH</button>
   <button data-view="mylist">MY LIST</button>
@@ -974,7 +1012,16 @@
 <main class="nfl-only">
 
   <!-- TEAMS -->
-  <section id="view-teams" class="view active">
+  <!-- PICKS: answer-first view of the week -->
+  <section id="view-picks" class="view active">
+    <div class="panel-title"><h2>THIS WEEK'S PICKS</h2><div class="rule"></div><span class="tag">start here</span></div>
+    <div class="pk-intro">The strongest plays across every market this week, with the reasons in plain English.
+      Tap <b>Full breakdown</b> on any pick for the stats behind it, or open the <b>VAULT</b> to shop game by game.</div>
+    <div class="search-row"><button class="action" id="picks-load-btn">LOAD THIS WEEK'S PICKS</button></div>
+    <div id="picks-results"><div class="empty">Unlock with your license key above, then load this week's picks.</div></div>
+  </section>
+
+  <section id="view-teams" class="view">
     <div class="panel-title"><h2>THIS WEEK</h2><div class="rule"></div><span class="tag">live · espn</span></div>
     <div id="ticker" class="ticker"><div class="loading">Pulling scoreboard…</div></div>
 
@@ -1965,6 +2012,7 @@
   (function mobileNav(){
     const svg = d=> `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const ICON = {
+      picks:   svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/>'),
       teams:   svg('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'),
       vault:   svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7M12 17v-1.8M15.2 12H17M7 12h1.8"/>'),
       research:svg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/>'),
@@ -1975,7 +2023,7 @@
       more:    svg('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>')
     };
     const keyOf = b=> b.id && b.id.includes('research') ? 'research' : ({ edge: 'vault' }[b.dataset.view] || b.dataset.view || b.dataset.nbaView || '');
-    const PRIMARY = ['teams', 'vault', 'research', 'mylist'];
+    const PRIMARY = ['picks', 'vault', 'research', 'mylist'];
     document.querySelectorAll('nav.tabs:not(.subtabs)').forEach(nav=>{
       const overflow = [];
       nav.querySelectorAll('button').forEach(b=>{
@@ -4126,10 +4174,15 @@
           <h3>${p.name} ${injBadge(p.injStatus)} ${inactiveBadge(p)} ${roleBadge(p)} ${p.flag ? flagBadge(p.flag) : ''} ${cheatCodeBadge(p)}</h3>
           <div class="sub" style="margin-bottom:0">${p.team} · ${p.pos} · VAULT score ${fmtScore(p.score)}/100 · ${p.formStat}${p.injStatus ? ' · ' + p.injStatus + (p.injPart ? ' (' + p.injPart + ')' : '') : ''}</div>
           </div></div>
-          <div class="reason-line" style="margin-top:8px">${p.reason}</div>
+          <div class="why-card">
+            <div class="t">WHY THIS PLAY</div>
+            <div class="pk-why">${[...new Set(String(p.reason || '').split(' + ').filter(Boolean).map(plainReason))].map(r=> `<span>${r}</span>`).join('')}</div>
+            <div class="vault-summary" style="margin-top:10px">${summary}</div>
+          </div>
 
           ${anytdHtml ? gwSection('TD PROBABILITY', anytdHtml) : ''}
 
+          <details class="gw-full"><summary>FULL BREAKDOWN</summary>
           ${gwSection('COMPONENT SCORES', `<div class="split-bars">${componentBars}</div>`)}
 
           ${snapSectionHtml(p)}
@@ -4140,11 +4193,10 @@
 
           ${cheatCodeHtml}
 
-          <div class="vault-summary">${summary}</div>
-
           <div class="edge-stat-list">
             ${statRows.map(([k,v])=>`<div class="row"><span>${k}</span><span>${v}</span></div>`).join('')}
           </div>
+          </details>
 
           <div class="vault-weather" style="margin-top:12px;font-size:.72rem;color:var(--text-dim);">Checking weather…</div>
           <div class="vault-lines" style="margin-top:10px;font-size:.72rem;color:var(--text-dim);"></div>
@@ -5361,6 +5413,100 @@
       : 'premium · weekly scoring engine';
   }
 
+
+  /* ---------------- PICKS ----------------
+     Answer-first view: the week's strongest plays across every market, each phrased as a bet with
+     plain-English reasons, plus Cheat Code plays and one 2-leg parlay. Everything comes from the same
+     scoring as the VAULT (season scope, this week's games only, no OUT / long-absent players);
+     "Full breakdown" opens that player in VAULT → RANKINGS. */
+  const PICK_MARKETS = ['anytd', 'receptions', 'recyards', 'rushyards', 'passyards', 'passtds'];
+  const PICKS = { perMarket: 3, top: 10, minScore: 55 };
+  // Reason chips in plain English (the model's own labels stay in the Vault / METRICS)
+  const PLAIN_REASON = {
+    'Elite Red Zone Role': 'Gets the ball near the end zone', 'High Volume': 'Lots of touches',
+    'Shootout Script': 'High-scoring game expected', 'Soft Matchup': 'Weak defense for his position',
+    'Role Up': 'Playing more snaps lately', 'Role Down': 'Playing fewer snaps lately',
+    'Air Volume': 'Throws a lot', 'Box Count Diet': 'Defense allows big rushing days', 'Carry Share': 'Main ball carrier',
+    'Coverage Leak': 'Defense gives up catches', 'Secondary Leak': 'Weak pass defense', 'Environment': 'Good game conditions',
+    'Goal Line Opps / Game': 'Goal-line work', 'Ground Form': 'Running well lately', 'Hands': 'Reliable hands',
+    'Implied Team Total': 'Team expected to score a lot', 'Opportunities / Game': 'Lots of touches',
+    'Red Zone Passing': 'Throws a lot in the red zone', 'Red Zone Share %': 'Gets red-zone looks',
+    'Script Lean': 'Game script favors him', 'Target Design': 'Offense is built around him',
+    'Yards / Target': 'Big gains per target', 'Low Scoring Role': 'Few scoring chances'
+  };
+  const plainReason = r=> /^Due For TD/.test(r) ? 'Due a TD by expected TDs' : (PLAIN_REASON[r] || r);
+  const americanOdds = p=> p >= 0.5 ? `-${Math.round(p / (1 - p) * 100)}` : `+${Math.round((1 - p) / p * 100)}`;
+  function picksBoard(cat){
+    let l = computeCategoryScores(cat, 'season');
+    if(Object.keys(window.gwSchedule || {}).length) l = l.filter(p=> p.opponent);
+    return l.filter(p=> !p.inactive && !isOut(p));
+  }
+  function pickBetHtml(p, cat){
+    const label = CATEGORIES[cat].label;
+    if(cat === 'anytd' && p.tdProb != null) return `<div class="pk-bet"><span class="mk">ANYTIME TD</span><span><span class="val">${Math.round(p.tdProb * 100)}%</span><span class="odds">fair ${americanOdds(p.tdProb)}</span></span></div>`;
+    return `<div class="pk-bet"><span class="mk">${label} · LEAN OVER</span><span><span class="odds" style="margin:0 6px 0 0">avg</span><span class="val">${p.formStat.toLowerCase()}</span></span></div>`;
+  }
+  function pickCardHtml(p, cat, rank){
+    const vs = p.opponent ? `${p.gameHome ? 'vs' : '@'} ${p.opponent}` : '';
+    return `<div class="pk-card ${p.cheatCode ? 'cc' : ''}">
+      <div class="pk-top">${avatarHtml(p)}<div class="pk-who"><div class="nm">${p.name}</div><div class="gm">${p.team} · ${p.pos}${vs ? ' · ' + vs : ''}</div></div>
+        <div style="text-align:right"><div class="pk-score">${fmtScore(p.score)}</div>${rank ? `<div class="pk-rank" style="margin-top:4px">#${rank} ${CATEGORIES[cat].label}</div>` : ''}</div></div>
+      ${pickBetHtml(p, cat)}
+      <div class="pk-why">${[...new Set(String(p.reason || '').split(' + ').filter(Boolean).map(plainReason))].map(r=> `<span>${r}</span>`).join('')}${cheatCodeBadge(p)}</div>
+      <button type="button" class="pk-more" data-cat="${cat}" data-name="${p.name.replace(/"/g, '&quot;')}">Full breakdown →</button>
+    </div>`;
+  }
+  function renderPicks(){
+    const box = $('#picks-results');
+    const boards = {}; PICK_MARKETS.forEach(c=> boards[c] = picksBoard(c));
+    // top plays: the best few per market, then the strongest overall
+    let top = [];
+    PICK_MARKETS.forEach(c=> boards[c].slice(0, PICKS.perMarket).forEach((p, i)=> { if(p.score >= PICKS.minScore) top.push({ p, cat: c, rank: i + 1 }); }));
+    top.sort((a,b)=> b.p.score - a.p.score); top = top.slice(0, PICKS.top);
+    const cc = boards.anytd.filter(p=> p.cheatCode && p.tdProb >= 0.25).slice(0, 6);   // Cheat Code with a real TD chance
+    // one 2-leg Any TD parlay from different games: the two best TD probabilities
+    const td = boards.anytd.filter(p=> p.tdProb != null).sort((a,b)=> b.tdProb - a.tdProb);
+    let parlay = null;
+    for(const a of td.slice(0, 8)){ const b = td.find(x=> x !== a && x.team !== a.team && x.team !== a.opponent); if(b){ parlay = [a, b]; break; } }
+    let html = '';
+    html += `<div class="pk-h">TOP PLAYS</div><div class="pk-sub">Ranked by VAULT score across Any TD, Receptions, Rec Yards, Rush Yards, Pass Yards and Pass TDs.</div>`;
+    html += top.length ? `<div class="pk-grid">${top.map(x=> pickCardHtml(x.p, x.cat, x.rank)).join('')}</div>` : '<div class="empty">No qualifying plays yet this week.</div>';
+    if(cc.length){
+      html += `<div class="pk-h">CHEAT CODE</div><div class="pk-sub">Both of our touchdown signals agree: a real red-zone role, and fewer TDs so far than his chances say he should have. Only those with a 25%+ TD chance.</div>`;
+      html += `<div class="pk-grid">${cc.map(p=> pickCardHtml(p, 'anytd', 0)).join('')}</div>`;
+    }
+    if(parlay){
+      const pr = parlay[0].tdProb * parlay[1].tdProb;
+      html += `<div class="pk-h">BEST 2-LEG TD PARLAY</div><div class="pk-sub">The two highest TD chances from different games.</div>
+        <div class="pk-parlay">${parlay.map(p=> `<div class="leg"><span>${p.name} <small style="color:var(--text-dim)">${p.team}</small> anytime TD</span><span>${Math.round(p.tdProb*100)}%</span></div>`).join('')}
+        <div class="tot">Both hit about <b>${Math.round(pr * 100)}%</b> of the time if the legs are independent · fair odds <b>${americanOdds(pr)}</b>. Take it only at a better price than that.</div></div>`;
+    }
+    html += `<div class="pk-note">Scores rank players against the league for this week (100 = best). TD chances come from the Any TD model; "fair odds" is that chance as a price, so a book offering more than that is value by our numbers. Every score is explained in METRICS.</div>`;
+    box.innerHTML = html;
+    box.querySelectorAll('.pk-more').forEach(b=> b.addEventListener('click', ()=> openInVault(b.dataset.cat, b.dataset.name)));
+  }
+  function openInVault(cat, name){
+    $('#edge-category').value = cat; $('#edge-scope').value = 'season';
+    document.querySelector('nav.tabs button[data-view="edge"]').click();
+    document.querySelector('.vault-subtab[data-subtab="rankings"]').click();
+    edgeGameFilter = null; rebuildScores(); renderEdgeRankings();
+    const row = [...document.querySelectorAll('#edge-results .edge-row')].find(r=> (r.querySelector('.name') || r).textContent.includes(name));
+    if(row){ row.click(); setTimeout(()=> row.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
+  }
+  $('#picks-load-btn').addEventListener('click', async ()=>{
+    const btn = $('#picks-load-btn'), box = $('#picks-results');
+    box.innerHTML = '<div class="loading">Scoring this week across every market…</div>';
+    try{
+      if(!rawPlayers) rawPlayers = await loadRawPlayers();
+      try{ await loadPlayers(); buildInjuryIndex(); }catch(e){}
+      await loadGameLines();
+      if(!pbpRows){ box.innerHTML = '<div class="loading">Loading play-by-play (red-zone + goal-line data)…</div>'; try{ pbpRows = await loadPBP(); }catch(e){} }
+      renderPicks(); gwFeedback(btn, true);
+    }catch(err){
+      gwFeedback(btn, false);
+      showError(box, err.message === 'NO_LICENSE' ? 'Unlock with a valid license key above first.' : 'Could not load picks (' + err.message + ').');
+    }
+  });
 
   $('#edge-load-btn').addEventListener('click', async ()=>{
     const btn = $('#edge-load-btn');
