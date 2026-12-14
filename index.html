@@ -854,6 +854,9 @@
   .pk-bet .val{ font-family:var(--font-display); font-size:1.05rem; color:var(--text-hi); }
   .pk-bet .odds{ font-size:.66rem; color:var(--text-dim); margin-left:6px; }
   .pk-why{ display:flex; flex-wrap:wrap; gap:6px; }
+  .pk-edge{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.68rem; color:var(--text-dim); }
+  .pk-edge b{ color:var(--text-hi); font-family:var(--font-display); }
+  .pk-edge span:first-child b{ color:var(--win); }
   .pk-why span{ font-size:.68rem; color:var(--text-mid); padding:3px 9px; border-radius:999px; border:1px solid var(--grid-line); background:var(--bg-panel-2); }
   .pk-score{ font-family:var(--font-display); font-size:.95rem; color:var(--win); border:1px solid var(--win); background:rgba(0,255,150,.1); border-radius:999px; padding:2px 10px; }
   .pk-more{ align-self:flex-start; background:none; border:0; padding:4px 0; color:var(--cyan); font-family:var(--font-display); font-size:.72rem; letter-spacing:.06em; cursor:pointer; }
@@ -1894,14 +1897,14 @@
         </ul>
       </div>
       <div class="metric-card">
-        <h3>Parlays</h3>
+        <h3>Parlays &amp; Picks (value)</h3>
         <ul>
-          <li>Legs need <b>24+ projected minutes</b> and a projection that puts the side at <b>58%+</b>, measured against how much their stat swings game to game (not as a % of the line, so tiny lines can't fake big edges).</li>
-          <li>Their last 10 games must back the side at least <b>6 times</b> (60%+ if they've played fewer than 10), and the situation grade must back it: <b>B or better</b> for overs, C or worse for unders.</li>
-          <li>Leg ranking: <b>35% edge, 35% last-10 hit rate, 30% situation grade</b>, so an 8-for-10 leg outranks a 6-for-10 one with the same edge.</li>
-          <li>Legs where the projection is <b>30%+ off the book's line</b> are skipped. That usually means a role change the model hasn't caught.</li>
-          <li>The last-10 check needs at least 5 games on record, and unders are skipped for anyone with an injury tag.</li>
-          <li>One leg per game, no player in more than 2 parlays. Lines are DraftKings via ESPN (free), never the paid feed.</li>
+          <li>Built for <b>value, not safety</b>. A leg's <b>edge</b> = our chance it hits minus the chance its price implies. Legs need an edge of <b>4+ points</b>.</li>
+          <li>Our chance comes from the projection vs the line, measured against how much their stat swings game to game (a z-score), so tiny lines can't fake big edges.</li>
+          <li>ESPN gives each prop's two DraftKings prices without saying which is the over, so every leg is measured against the <b>more expensive</b> price. The real edge is the same or bigger.</li>
+          <li>Parlays are ranked by <b>expected return</b> (our chance × payout − 1, at those worst-case prices), so a lower-probability parlay with a much better price can rank first.</li>
+          <li>Legs need <b>24+ projected minutes</b>; projections <b>30%+ off the line</b> are skipped (usually a role change); unders are skipped for anyone with an injury tag. The last-10 record and situation grade are shown for context but no longer required.</li>
+          <li>One leg per game, no player in more than 2 parlays. Lines and prices are DraftKings via ESPN (free).</li>
         </ul>
       </div>
       <div class="metric-card">
@@ -6661,17 +6664,28 @@
   // Edge is measured against how much their own stat swings game to game (a z-score turned into a
   // probability), not as a % of the line: 4.5 vs 3.5 rebounds is +29% but well inside a big man's
   // normal swing, while 26.5 vs 23.5 points from a steady scorer is real.
+  // VALUE, not likelihood: a leg is picked for how much our chance beats the price, so a 55% shot
+  // priced like a 45% shot outranks an 80% shot priced like an 80% shot.
+  // ESPN gives each prop's two prices without saying which is the over, so a leg is always measured
+  // against the MORE EXPENSIVE of the two: the edge shown is never bigger than the real one.
   const PARLAY = {
-    minProb: 0.58,        // projection must put the bet side at 58%+ given their game-to-game swing
+    minEdge: 0.04,        // our chance must beat the price's break-even by 4+ points
     minMin: 24,           // real rotation minutes only
-    minHit: 0.6,          // last 10 games back the side: 6 of 10 or better (60%+ when fewer than 10 played)
-    overMinGrade: 50,     // overs need a B or better situation grade (unders: C or worse)
     maxGap: 0.30,         // projection 30%+ off the book's line = probably a role change we haven't caught: skip
     maxPerPlayer: 2,      // any one player shows up in at most 2 parlays
-    w: { edge: 0.35, grade: 0.30, hit: 0.35 }   // L10 weighs as much as the edge, so 8/10 legs outrank 6/10 ones
+    fallbackBreakEven: 0.5238   // no prices posted: assume standard −110 on both sides
   };
   const normCdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2);
     const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  const toDecimal = a=> a > 0 ? 1 + a / 100 : 1 + 100 / -a;
+  const toAmerican = d=> d >= 2 ? '+' + Math.round((d - 1) * 100) : '-' + Math.round(100 / (d - 1));
+  // the price a leg is measured against: the worse of ESPN's two (see PARLAY above)
+  function legPrice(p){
+    const ps = (p.pair || []).filter(x=> typeof x === 'number' && !isNaN(x) && x !== 0);
+    if (!ps.length) return { be: PARLAY.fallbackBreakEven, dec: 1 / PARLAY.fallbackBreakEven, assumed: true };
+    const worst = ps.reduce((w, x)=> impliedProb(x) > impliedProb(w) ? x : w);
+    return { be: impliedProb(worst), dec: toDecimal(worst), american: worst, assumed: false };
+  }
   // their game-to-game standard deviation for a stat, from their recent games; floored so a short,
   // lucky-steady sample can't fake certainty
   function statSd(r, stat, line){
@@ -6740,23 +6754,21 @@
         const over = rel > 0;
         const pOver = normCdf((projV - p.line) / statSd(r, p.stat, p.line));
         const prob = over ? pOver : 1 - pOver;
-        if (prob < PARLAY.minProb) return;
         if (!over && r.status) return;                                   // no unders on injury-tagged guys
+        const price = legPrice(p);
+        const edge = prob - price.be;
+        if (edge < PARLAY.minEdge) return;
+        const ev = prob * price.dec - 1;                                 // expected return per $1
         const hr = hitRate(r, p.stat, p.line);
-        if (!hr || hr.n < 5) return;
-        const hit = over ? hr.hits / hr.n : (hr.n - hr.hits) / hr.n;
-        if (hit < PARLAY.minHit) return;
+        const hit = hr && hr.n ? (over ? hr.hits / hr.n : (hr.n - hr.hits) / hr.n) : null;
         const gr = gradesFor(['pr', 'pa'].includes(p.stat) ? 'pra' : p.stat).get(r);
-        const gScore = gr ? (over ? gr.score : 100 - gr.score) : 50;
-        if (gScore < PARLAY.overMinGrade) return;                        // grade has to back the side
-        const score = PARLAY.w.edge * Math.min(100, (prob - 0.5) * 400) + PARLAY.w.grade * gScore + PARLAY.w.hit * hit * 100;
+        const score = edge * 100;
         const why = [];
-        if (prob >= 0.68) why.push('BIG EDGE');
+        if (edge >= 0.10) why.push('BIG EDGE');
         const mu = matchupFor(r, ['pr', 'pa'].includes(p.stat) ? 'pra' : p.stat);
         if (mu && ((over && mu.tier === 'great') || (!over && mu.tier === 'tough'))) why.push(over ? 'GREAT MATCHUP' : 'TOUGH MATCHUP');
-        if (hit >= 0.8) why.push('HOT L10');
         if (r.boost >= 2 && over) why.push('MINUTES BUMP');
-        legs.push({ r, p, over, projV, rel, prob, hr, hit, gr, score, why, gameId: g.id });
+        legs.push({ r, p, over, projV, rel, prob, price, edge, ev, hr, hit, gr, score, why, gameId: g.id });
       });
     });
     // one leg per player: their best
@@ -6772,6 +6784,9 @@
     const sc = 100 - l.gr.score;
     return Object.assign({ score: sc }, letterFor(sc));
   }
+  const parlayProb = legs=> legs.reduce((t, l)=> t * l.prob, 1);
+  const parlayDec = legs=> legs.reduce((t, l)=> t * l.price.dec, 1);
+  const parlayEv = legs=> parlayProb(legs) * parlayDec(legs) - 1;   // expected return per $1, at the worst prices
   async function renderNbaParlays(){
     const box = $('#nba-parlay-results');
     if (parlayLoading) return;
@@ -6784,12 +6799,12 @@
       if ((await parlayLoading) === 'err') return;
     }
     const cand = propLegs().slice(0, 14);
-    box.innerHTML = `<div class="nba-status">Legs need: <b>24+ projected minutes</b>; a projection that puts the side at <b>58%+</b> given how much their stat swings game to game; last 10 games leaning the same way; and a situation grade of <b>B or better</b> for overs (C or worse for unders). Legs where the projection is 30%+ off the book's line are skipped, since that usually means a role change. No player appears in more than 2 parlays, one leg per game. Lines are DraftKings via ESPN (free). ESPN doesn't label over/under prices, so there are no payouts here; check the price before you bet.</div>`;
+    box.innerHTML = `<div class="nba-status">Built for <b>value, not safety</b>: each leg is a prop where our chance beats the price by <b>4+ points</b>, and parlays are ranked by <b>expected return</b>. Legs need 24+ projected minutes; projections 30%+ off the line are skipped (usually a role change). ESPN doesn't say which of its two prices is the over, so every leg is measured against the <b>more expensive</b> one, and the payouts shown are the least you'd get. Lines and prices are DraftKings via ESPN (free). One leg per game, no player in more than 2 parlays.</div>`;
     if (cand.length < 2) { box.insertAdjacentHTML('beforeend', `<div class="empty">${slate.games.some(g => propsCache[g.id]) ? 'Not enough qualifying legs on this slate yet.' : noPropsMessage()}</div>`); return; }
     const combos2 = [];
     for (let i = 0; i < cand.length; i++) for (let j = i + 1; j < cand.length; j++) {
       if (cand[i].gameId === cand[j].gameId) continue;
-      combos2.push({ legs: [cand[i], cand[j]], score: (cand[i].score + cand[j].score) / 2 });
+      combos2.push({ legs: [cand[i], cand[j]], score: parlayEv([cand[i], cand[j]]) });
     }
     combos2.sort((a, b) => b.score - a.score);
     const top2 = combos2.slice(0, 12);
@@ -6799,7 +6814,7 @@
       const legs = [...c.legs, x].sort((a, b) => b.score - a.score);
       const key = legs.map(l => l.r.a.id).sort().join('|');
       if (seen.has(key)) return; seen.add(key);
-      combos3.push({ legs, score: legs.reduce((t, l) => t + l.score, 0) / 3 });
+      combos3.push({ legs, score: parlayEv(legs) });
     }));
     combos3.sort((a, b) => b.score - a.score);
     // pick the best combos while no player appears in more than PARLAY.maxPerPlayer of them
@@ -6814,9 +6829,9 @@
       const card = document.createElement('div'); card.className = 'parlay-card';
       const tags = [...new Set([].concat(...c.legs.map(l => l.why)))];
       card.innerHTML = `
-        <div class="head"><span>#${i + 1} <span class="tag2">${c.legs.length}-LEG</span> <span class="tag2">CROSS-GAME</span></span><span class="score">${c.score.toFixed(1)}</span></div>
-        ${c.legs.map(l => `<div class="parlay-leg">${esc(l.r.a.name)} <span class="nba-leg-dir ${l.over ? 'over' : 'under'}">${l.over ? 'OVER' : 'UNDER'} ${l.p.line} ${LABEL[l.p.stat]}</span>${gradeBadge(legGrade(l), true)} <span class="sub">(${esc(l.r.team.abbr)} ${l.r.home ? 'vs' : '@'} ${esc(l.r.opp.abbr)} · proj ${f1(l.projV)} in ${Math.round(l.r.projMin)} min · ${Math.round(l.prob * 100)}% · L10 ${l.over ? l.hr.hits : l.hr.n - l.hr.hits}/${l.hr.n} ${l.hr.src})</span></div>`).join('')}
-        ${tags.length ? `<div class="parlay-reason">${tags.join(' + ')}</div>` : ''}`;
+        <div class="head"><span>#${i + 1} <span class="tag2">${c.legs.length}-LEG</span> <span class="tag2">CROSS-GAME</span></span><span class="score">EV ${c.score >= 0 ? '+' : ''}${Math.round(c.score * 100)}%</span></div>
+        ${c.legs.map(l => `<div class="parlay-leg">${esc(l.r.a.name)} <span class="nba-leg-dir ${l.over ? 'over' : 'under'}">${l.over ? 'OVER' : 'UNDER'} ${l.p.line} ${LABEL[l.p.stat]}</span>${gradeBadge(legGrade(l), true)} <span class="sub">(${esc(l.r.team.abbr)} ${l.r.home ? 'vs' : '@'} ${esc(l.r.opp.abbr)} · proj ${f1(l.projV)} · our ${Math.round(l.prob * 100)}% vs price ${Math.round(l.price.be * 100)}% · edge +${Math.round(l.edge * 100)}${l.hr && l.hr.n ? ` · L10 ${l.over ? l.hr.hits : l.hr.n - l.hr.hits}/${l.hr.n}` : ''})</span></div>`).join('')}
+        <div class="parlay-reason">Hits about <b>${Math.round(parlayProb(c.legs) * 100)}%</b> by our numbers · pays at least <b>${toAmerican(parlayDec(c.legs))}</b>${tags.length ? ' · ' + tags.join(' + ') : ''}</div>`;
       box.appendChild(card);
     });
   }
@@ -6827,17 +6842,20 @@
      market, phrased as bets with plain-English reasons. Plus the best 2-leg cross-game parlay.
      When no lines are posted yet, falls back to the best situation grades with projections only. */
   const NBA_PICKS = { top: 10 };
+  // (legs arrive sorted by edge from propLegs)
   const NBA_PLAIN = { 'BIG EDGE': 'Projection well past the line', 'GREAT MATCHUP': 'Defense gives up a lot to his position',
     'TOUGH MATCHUP': 'Tough defense for his position', 'HOT L10': 'Hit in 8+ of his last 10', 'MINUTES BUMP': 'More minutes with teammates out' };
   const NBA_STAT_WORD = { pts: 'POINTS', reb: 'REBOUNDS', ast: 'ASSISTS', fg3m: 'THREES', pr: 'PTS + REB', pa: 'PTS + AST', pra: 'PTS + REB + AST' };
   function nbaPickCard(l, i){
     const r = l.r, side = l.over ? 'OVER' : 'UNDER';
-    const hits = l.over ? l.hr.hits : l.hr.n - l.hr.hits;
-    const why = [...l.why.filter(w=> w !== 'HOT L10').map(w=> NBA_PLAIN[w] || w), `${side === 'OVER' ? 'Over' : 'Under'} in ${hits} of last ${l.hr.n}`];
+    const hits = l.hr && l.hr.n ? (l.over ? l.hr.hits : l.hr.n - l.hr.hits) : 0;
+    const why = [...l.why.map(w=> NBA_PLAIN[w] || w)];
+    if (l.hr && l.hr.n) why.push(`${side === 'OVER' ? 'Over' : 'Under'} in ${hits} of last ${l.hr.n}`);
     return `<div class="pk-card">
       <div class="pk-top">${avatar(r)}<div class="pk-who"><div class="nm">${esc(r.a.name)}</div><div class="gm">${esc(r.team.abbr)} · ${r.home ? 'vs' : '@'} ${esc(r.opp.abbr)} · ${Math.round(r.projMin)} min</div></div>
         <div style="text-align:right">${gradeBadge(legGrade(l), true)}<div class="pk-rank" style="margin-top:4px">#${i + 1} TONIGHT</div></div></div>
-      <div class="pk-bet"><span class="mk">${NBA_STAT_WORD[l.p.stat] || LABEL[l.p.stat]} · ${side} ${l.p.line}</span><span><span class="odds" style="margin:0 6px 0 0">proj</span><span class="val">${f1(l.projV)}</span><span class="odds">${Math.round(l.prob * 100)}%</span></span></div>
+      <div class="pk-bet"><span class="mk">${NBA_STAT_WORD[l.p.stat] || LABEL[l.p.stat]} · ${side} ${l.p.line}</span><span><span class="odds" style="margin:0 6px 0 0">proj</span><span class="val">${f1(l.projV)}</span></span></div>
+      <div class="pk-edge"><span>EDGE <b>+${Math.round(l.edge * 100)}</b></span><span>our chance <b>${Math.round(l.prob * 100)}%</b></span><span>price says <b>${Math.round(l.price.be * 100)}%</b>${l.price.american ? ` (${l.price.american > 0 ? '+' : ''}${l.price.american})` : ''}</span></div>
       <div class="pk-why">${[...new Set(why)].map(w=> `<span>${w}</span>`).join('')}</div>
       <button type="button" class="pk-more" data-stat="${['pr', 'pa'].includes(l.p.stat) ? 'pra' : l.p.stat}" data-id="${esc(String(r.a.id))}">Full breakdown →</button>
     </div>`;
@@ -6854,16 +6872,20 @@
     const legs = propLegs('').slice(0, NBA_PICKS.top);
     let html = '';
     if (legs.length) {
-      html += `<div class="pk-h">TOP PROPS</div><div class="pk-sub">Every pick has a real line (DraftKings via ESPN), a projection that clears it with a 58%+ chance, rotation minutes, a 6-of-10 recent record on that side, and a situation grade that agrees.</div>`;
+      html += `<div class="pk-h">BEST VALUE PROPS</div><div class="pk-sub">Ranked by edge: how far our chance beats the chance the price implies (DraftKings via ESPN). Value, not safety, so expect some 55% shots. Each is measured against the more expensive of the book's two prices, so the edge is never overstated.</div>`;
       html += `<div class="pk-grid">${legs.map((l, i)=> nbaPickCard(l, i)).join('')}</div>`;
-      // best 2-leg parlay: the two highest-scoring legs from different games
-      const a = legs[0], b = legs.find(x=> x.gameId !== a.gameId);
-      if (b) {
-        const pr = a.prob * b.prob;
+      // best 2-leg parlay: the highest expected return from two different games
+      let best = null;
+      for (let i = 0; i < legs.length; i++) for (let j = i + 1; j < legs.length; j++) {
+        if (legs[i].gameId === legs[j].gameId) continue;
+        const ev = parlayEv([legs[i], legs[j]]); if (!best || ev > best.ev) best = { a: legs[i], b: legs[j], ev };
+      }
+      if (best) {
+        const a = best.a, b = best.b, pr = a.prob * b.prob, dec = parlayDec([a, b]);
         const legTxt = l=> `${esc(l.r.a.name)} <small style="color:var(--text-dim)">${esc(l.r.team.abbr)}</small> ${l.over ? 'over' : 'under'} ${l.p.line} ${LABEL[l.p.stat]}`;
-        html += `<div class="pk-h">BEST 2-LEG PARLAY</div><div class="pk-sub">The two strongest picks from different games.</div>
+        html += `<div class="pk-h">BEST VALUE 2-LEG PARLAY</div><div class="pk-sub">The pair from different games with the highest expected return.</div>
           <div class="pk-parlay"><div class="leg"><span>${legTxt(a)}</span><span>${Math.round(a.prob*100)}%</span></div><div class="leg"><span>${legTxt(b)}</span><span>${Math.round(b.prob*100)}%</span></div>
-          <div class="tot">Both hit about <b>${Math.round(pr*100)}%</b> of the time if the legs are independent · fair odds <b>${pr >= 0.5 ? '-' + Math.round(pr/(1-pr)*100) : '+' + Math.round((1-pr)/pr*100)}</b>. Take it only at a better price than that.</div></div>`;
+          <div class="tot">Both hit about <b>${Math.round(pr*100)}%</b> of the time by our numbers · pays at least <b>${toAmerican(dec)}</b> · expected return <b>${best.ev >= 0 ? '+' : ''}${Math.round(best.ev*100)}%</b> per $1. Our fair price is ${pr >= 0.5 ? '-' + Math.round(pr/(1-pr)*100) : '+' + Math.round((1-pr)/pr*100)}; anything longer is value.</div></div>`;
       }
     } else {
       // no lines yet (or nothing qualifies): best situations by grade, projection only
