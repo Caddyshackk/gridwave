@@ -1321,7 +1321,7 @@
         <p>One flag at most per player, checked in this order. All need 4+ games played, since a few games of touchdown luck is mostly noise.</p>
         <ul>
           <li><span class="flag-badge breakout">BREAKOUT</span> Their last 2 games beat their earlier average in EPA (by more than 1.0) and their opportunity is rising, but their season opportunity is still below the 75th percentile, so he isn't already a known workhorse.</li>
-          <li><span class="flag-badge inactive">OUT 3 GMS</span> The team's last 2+ games went by without them in the box score (injured, inactive or a healthy scratch). They're left off the VAULT, BEST MATCHUPS and TD Debt until they play again, even if they're not on the injury report; My List and Players still show them with this tag. Their RESEARCH chart and game log mark those weeks as DNP (byes are skipped).</li>
+          <li><span class="flag-badge inactive">OUT 3 GMS</span> The team's last 2+ games went by without them in the box score (injured, inactive or a healthy scratch). They're left off the VAULT, BEST MATCHUPS and TD Debt until they play again, unless this week's injury report lists them as Questionable or Probable (usually a sign they're due back); My List and Players still show them with this tag. Their RESEARCH chart and game log mark those weeks as DNP (byes are skipped).</li>
           <li><span class="flag-badge roledown">▼ ROLE DOWN</span> / <span class="flag-badge roleup">▲ ROLE UP</span> Shown alongside the flag above. Their share of offensive snaps over the team's last 2 games moved 20+ points from their earlier average, with each of those games at least 12 points the same way and both games played. ROLE DOWN also needs 40%+ before and under 60% now; ROLE UP needs under 65% before and 50%+ now, so an every-down player going 80% to 95% isn't flagged. Volume inputs (touches, shares, red-zone and goal-line work) move three-quarters of the way to the new snap share (e.g. 80% → 40% of snaps scales them ×0.63), kept between ×0.4 and ×1.6. A ROLE DOWN player can't get CHEAT CODE. Skipped when they carry an injury designation, since the drop may be the injury. Snap counts come from Pro Football Reference via nflverse and update after each week's games, so a benching announced midweek shows up after the next game.</li>
           <li><b>No DUE / OVERPERFORMING flags.</b> They were based on TD debt, and across this season's games a player's TD debt had no relationship to how many TDs he scored the next week once his touches were counted (correlation about 0.00). Players with big debt scored right at their expected rate. TD debt stays on the TD Debt research board as a description of the past, not a prediction.</li>
           <li><b>SURGING / COOLING / STEADY</b> (Rankings, when no flag): recent EPA more than +1.5 above, more than 1.5 below, or near their earlier average.</li>
@@ -1335,7 +1335,7 @@
           <li><b>Zones:</b> goal line (inside the 5), red zone (6–20), fringe (21–40), open field. Carries and targets are counted separately.</li>
           <li><b>Expected TDs (xTD)</b> = sum of those priced touches. <b>TD Debt</b> = xTD minus TDs actually scored.</li>
           <li>Positive debt: the ball finds him in scoring spots more than the scoreboard shows. Negative: he has scored more than their looks support.</li>
-          <li>The <b>CHEAT CODE</b> badge (Any TD) needs <b>both</b> signals: (1) a real red-zone role: goal-line + red-zone share of their touches in the top 20% of their group <b>and</b> enough of those touches to back it up, and (2) a <b>soft TD matchup</b>: the opponent ranks top 8 in TDs allowed to that role. It used TD debt instead of the matchup until Dec 2026.</li>
+          <li>The <b>CHEAT CODE</b> badge (Any TD) needs <b>both</b> signals: (1) a real red-zone role: goal-line + red-zone share of their touches in the top 30% of their group <b>and</b> enough of those touches to back it up, and (2) a <b>soft TD matchup</b>: the opponent ranks top 12 in TDs allowed to that role. It also needs a <b>30%+ TD chance</b>, so backups with a red-zone share but few touches don't qualify. Backtested on this season: 53% of Cheat Code players scored (vs 20% of the whole board), about 9 a week. It used TD debt instead of the matchup until Dec 2026.</li>
           <li>Needs the play-by-play file, a bigger download that finishes loading a moment after the rest.</li>
         </ul>
       </div>
@@ -2885,6 +2885,7 @@
   }
   function inactiveBadge(p){
     if(!p.missedStreak || p.missedStreak < INACTIVE.minMissed) return '';
+    if(p.returning) return `<span class="flag-badge inactive" title="Missed the team's last ${p.missedStreak} games; listed ${p.injStatus} this week">RETURNING · MISSED ${p.missedStreak}</span>`;
     return `<span class="flag-badge inactive" title="Last played week ${p.lastPlayed}; not in the box score for the team's last ${p.missedStreak} games">OUT ${p.missedStreak} GMS</span>`;
   }
 
@@ -3411,6 +3412,10 @@
     }
   };
 
+  // CHEAT CODE thresholds: red-zone share percentile within their position group, the defense's
+  // rank in TDs allowed to that role (1 = most), and a floor on the TD chance itself.
+  const CHEAT = { rzPct: 70, defTop: 12, minProb: 0.30 };   // backtested Dec 2026: 53% of picks scored (vs 20% of the board)
+
   // Component bars that measure how much work a player gets (rescaled on a ROLE DOWN / UP).
   // Efficiency, matchup and script bars are left alone.
   const ROLE_VOLUME_KEYS = ['volume','redzone','goalline','carryshare','ground','targetdesign','airvol'];
@@ -3499,7 +3504,10 @@
       p.injPart = injSp ? (injSp.part || null) : null;
       const mg = missedGames(raw);
       p.missedStreak = mg.streak; p.lastPlayed = mg.last;
-      p.inactive = mg.streak >= INACTIVE.minMissed;
+      // ...unless he's on this week's report as Questionable / Probable: that usually means he's
+      // practicing and due back (Tuten, Dec 2026), so he stays on the board with his injury tag.
+      p.returning = mg.streak >= INACTIVE.minMissed && /questionable|probable/i.test(p.injStatus || '');
+      p.inactive = mg.streak >= INACTIVE.minMissed && !p.returning;
 
       // Role change: rescale volume to the current snap share (recent ÷ their average over the games
       // being scored). Skipped when they carry an injury designation: a snap drop there is likely the
@@ -3585,7 +3593,7 @@
       const pRedZoneShare = percentileRank(redZoneShareVals, redZoneShareVals[idx]);
       p.cheatSignals = {
         matchup: false,
-        rz: pRedZoneShare >= 80 && rzTouches >= CHEAT_MIN_RZ[scope === 'last3' ? 'last3' : 'season'],
+        rz: pRedZoneShare >= CHEAT.rzPct && rzTouches >= CHEAT_MIN_RZ[scope === 'last3' ? 'last3' : 'season'],
         rzTouches, rzPct: pRedZoneShare
       };
       p.cheatCodeCount = p.cheatSignals.rz ? 1 : 0;
@@ -3722,9 +3730,9 @@
       p.score = Math.round(Math.min(99.9, 130 * p.tdProb + 2 * fired) * 10) / 10;
       // Cheat Code: real red-zone role + a soft TD matchup (top-8 in TDs allowed to that role)
       if(p.cheatSignals){
-        p.cheatSignals.matchup = !!(d && d.rank <= 8);
+        p.cheatSignals.matchup = !!(d && d.rank <= CHEAT.defTop);
         p.cheatCodeCount = (p.cheatSignals.rz ? 1 : 0) + (p.cheatSignals.matchup ? 1 : 0);
-        p.cheatCode = p.cheatCodeCount === 2 && !(p.roleDown && ROLE.applyToScore);   // a demoted player's red-zone role is gone
+        p.cheatCode = p.cheatCodeCount === 2 && p.tdProb >= CHEAT.minProb && !(p.roleDown && ROLE.applyToScore);   // a demoted player's red-zone role is gone
       }
       p.formStat = `${Math.round(p.tdProb*100)}% TD`;
       p.roleNote = d ? tags.find(t=> t.key==='weak').why : null;
