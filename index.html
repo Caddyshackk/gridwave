@@ -1047,7 +1047,7 @@
     <div class="search-row">
       <button class="action vault-subtab active" data-subtab="gamevault">GAME VAULT</button>
       <button class="action vault-subtab" data-subtab="rankings">RANKINGS</button>
-      <button class="action vault-subtab" data-subtab="parlays">PARLAYS</button>
+      <button class="action vault-subtab" data-subtab="parlays">BEST MATCHUPS</button>
       <button class="action vault-subtab" data-subtab="gamecheat">GAME CHEAT CODE</button>
     </div>
     <div class="search-row">
@@ -1077,7 +1077,7 @@
     </div>
 
     <div id="vault-parlays" class="vault-panel" style="display:none;">
-      <div class="key-box" style="font-size:.74rem;">Model picks paired up — not odds or EV math. Bet responsibly. Details in METRICS.</div>
+      <div class="key-box" style="font-size:.74rem;">This week's top 15 for the market you picked, re-ranked by how soft the matchup is. Strong role first, then the defense. Details in METRICS.</div>
       <div id="parlay-results"><div class="empty">Load the Vault first.</div></div>
     </div>
     <div id="vault-gamecheat" class="vault-panel" style="display:none;">
@@ -1322,7 +1322,7 @@
         <ul>
           <li><span class="flag-badge breakout">BREAKOUT</span> Their last 2 games beat their earlier average in EPA (by more than 1.0) and their opportunity is rising, but their season opportunity is still below the 75th percentile, so he isn't already a known workhorse.</li>
           <li><span class="flag-badge due">DUE</span> Their TD debt is above the bar (see TD Debt). Touches say more TDs are coming. Without play-by-play loaded: top-35% opportunity but bottom-35% TD rate.</li>
-          <li><span class="flag-badge inactive">OUT 3 GMS</span> The team's last 2+ games went by without them in the box score (injured, inactive or a healthy scratch). They're left off the VAULT, PARLAYS and TD Debt until they play again, even if they're not on the injury report; My List and Players still show them with this tag. Their RESEARCH chart and game log mark those weeks as DNP (byes are skipped).</li>
+          <li><span class="flag-badge inactive">OUT 3 GMS</span> The team's last 2+ games went by without them in the box score (injured, inactive or a healthy scratch). They're left off the VAULT, BEST MATCHUPS and TD Debt until they play again, even if they're not on the injury report; My List and Players still show them with this tag. Their RESEARCH chart and game log mark those weeks as DNP (byes are skipped).</li>
           <li><span class="flag-badge roledown">▼ ROLE DOWN</span> / <span class="flag-badge roleup">▲ ROLE UP</span> Shown alongside the flag above. Their share of offensive snaps over the team's last 2 games moved 20+ points from their earlier average, with each of those games at least 12 points the same way and both games played. ROLE DOWN also needs 40%+ before and under 60% now; ROLE UP needs under 65% before and 50%+ now, so an every-down player going 80% to 95% isn't flagged. Volume inputs (touches, shares, red-zone and goal-line work) move three-quarters of the way to the new snap share (e.g. 80% → 40% of snaps scales them ×0.63), kept between ×0.4 and ×1.6. A ROLE DOWN player can't get CHEAT CODE. Skipped when they carry an injury designation, since the drop may be the injury. Snap counts come from Pro Football Reference via nflverse and update after each week's games, so a benching announced midweek shows up after the next game.</li>
           <li><span class="flag-badge over">OVERPERFORMING</span> Scored more than their touches support (debt below minus the bar). Expect regression. Without play-by-play: top-20% TD rate on middling opportunity.</li>
           <li><b>SURGING / COOLING / STEADY</b> (Rankings, when no flag): recent EPA more than +1.5 above, more than 1.5 below, or near their earlier average.</li>
@@ -1569,12 +1569,12 @@
         </ul>
       </div>
       <div class="metric-card">
-        <h3>Parlays</h3>
-        <p>Cross-game combinations built from the highest-scored players in the selected category this week. They're the model's top plays paired up, not odds or EV math. Bet responsibly.</p>
+        <h3>Best Matchups</h3>
+        <p>Replaces the old auto-built parlays. It's a short list to bet from one at a time, not pre-packaged combos.</p>
         <ul>
-          <li>Only players scoring <b>55+</b> qualify, and the top 14 of them are used.</li>
-          <li>No two legs from the same team or the same game.</li>
-          <li>Shows the best four 2-leg combos and the best three 3-leg combos, ranked by the average score of their legs.</li>
+          <li>Takes this week's <b>top 15 by VAULT score</b> in the market you picked (players on bye, out, or missing their team's last 2+ games are already off the board).</li>
+          <li>Re-ranks them by <b>matchup</b>, 0–100 (higher = softer). Any TD uses the opponent's rank in TDs allowed to that role (lead back, WR1 and so on). Other markets use their matchup bar: receiving, passing or rushing yards the opponent allows per game.</li>
+          <li>Role comes first: a great matchup only counts for players already in the top 15, so a part-timer can't jump the list on a soft defense alone.</li>
         </ul>
       </div>
     </div>
@@ -1622,7 +1622,7 @@
     <div class="search-row">
       <button class="action nba-subtab active" type="button" data-nba-sub="gamevault">GAME VAULT</button>
       <button class="action nba-subtab" type="button" data-nba-sub="rankings">RANKINGS</button>
-      <button class="action nba-subtab" type="button" data-nba-sub="parlays">PARLAYS</button>
+      <button class="action nba-subtab" type="button" data-nba-sub="parlays">TOP VALUE</button>
     </div>
     <div class="search-row">
       <select id="nba-stat" class="gw-select">
@@ -1644,7 +1644,7 @@
     <div id="nba-gv-results"><div class="empty">Unlock with a license key above, then hit LOAD.</div></div>
     <div id="nba-rank-results" style="display:none"></div>
     <div id="nba-parlay-wrap" style="display:none">
-      <div class="key-box" style="font-size:.74rem;">Model picks paired up — not odds or EV math. Bet responsibly. Details in METRICS.</div>
+      <div class="key-box" style="font-size:.74rem;">Tonight's 15 best-value props: where our chance beats the price the most, with the matchup behind each one. Bet them one at a time. Details in METRICS.</div>
       <div id="nba-parlay-results"></div>
     </div>
   </section>
@@ -1897,14 +1897,14 @@
         </ul>
       </div>
       <div class="metric-card">
-        <h3>Parlays &amp; Picks (value)</h3>
+        <h3>Top Value &amp; Picks</h3>
         <ul>
           <li>Built for <b>value, not safety</b>. A leg's <b>edge</b> = our chance it hits minus the chance its price implies. Legs need an edge of <b>4+ points</b>.</li>
           <li>Our chance comes from the projection vs the line, measured against how much their stat swings game to game (a z-score), so tiny lines can't fake big edges.</li>
           <li>ESPN gives each prop's two DraftKings prices without saying which is the over, so every leg is measured against the <b>more expensive</b> price. The real edge is the same or bigger.</li>
-          <li>Parlays are ranked by <b>expected return</b> (our chance × payout − 1, at those worst-case prices), so a lower-probability parlay with a much better price can rank first.</li>
+          <li><b>TOP VALUE</b> (in the Vault) lists tonight's 15 biggest edges, each with its matchup: how much the opponent gives up in that stat to his position group vs league average, and where that ranks. PICKS shows the top 10. There are no auto-built parlays; bet the props one at a time or combine your own.</li>
           <li>Legs need <b>24+ projected minutes</b>; projections <b>30%+ off the line</b> are skipped (usually a role change); unders are skipped for anyone with an injury tag. The last-10 record and situation grade are shown for context but no longer required.</li>
-          <li>One leg per game, no player in more than 2 parlays. Lines and prices are DraftKings via ESPN (free).</li>
+          <li>One prop per player (his best). Lines and prices are DraftKings via ESPN (free).</li>
         </ul>
       </div>
       <div class="metric-card">
@@ -3680,6 +3680,7 @@
 
       p.role = role;
       p.usagePG = usage; p.env = env; p.matchup = matchup;
+      p.defRank = d ? d.rank : null; p.defTdPG = d && d.games ? d.tds / d.games : null;   // for BEST MATCHUPS
       p.lambda = usage * env * matchup * ANYTD_PARAMS.calib;
       p.tdProb = 1 - Math.exp(-p.lambda);
 
@@ -3809,6 +3810,7 @@
       $('#vault-' + btn.dataset.subtab).style.display = '';
       clearDetails();
       if(btn.dataset.subtab === 'gamecheat') renderGameCheat();
+      else if(edgeFlat) refreshCurrentSubtab();   // draw the list for the tab just opened
     });
   });
 
@@ -5343,62 +5345,40 @@
     });
   }
 
+  /* ---- BEST MATCHUPS (replaces the old auto-built parlays) ----
+     Of this week's top 15 by VAULT score in the chosen market, ranked by how soft the matchup is:
+     the defense's rank vs that role for Any TD, or the matchup bar (yards / catches the opponent
+     allows) for the other markets. Strong role first, then the matchup, so a great matchup for a
+     part-timer never jumps the list. */
+  const MATCHUP_POOL = 15;
+  const MATCHUP_KEYS = ['covleak', 'secleak', 'boxcount'];
+  function matchupOf(p){
+    if(p.category === 'anytd'){
+      if(p.defRank == null) return null;
+      const pct = Math.round((32 - p.defRank) / 31 * 100);
+      return { pct, text: `${p.opponent} is <b>${ordinal(p.defRank)} softest</b> vs ${ROLE_SHORT[p.role] || p.pos}s${p.defTdPG != null ? ` · ${p.defTdPG.toFixed(2)} TDs/gm allowed` : ''}` };
+    }
+    const c = (p.components || []).find(c=> MATCHUP_KEYS.includes(c.key));
+    if(!c) return null;
+    const unit = { covleak: 'receiving yds', secleak: 'passing yds', boxcount: 'rushing yds' }[c.key];
+    return { pct: c.pct, text: `${p.opponent} allows <b>${(+c.value).toFixed(1)} ${unit}/gm</b> · softer than ${c.pct}% of this week's matchups` };
+  }
   function renderParlays(){
     const container = $('#parlay-results');
     container.innerHTML = '';
     const list = visibleList();
     if(!list || !list.length){ container.appendChild(el('div','empty','Load the Vault first.')); return; }
-
-    const candidates = list.filter(p=> p.score >= 55 && p.opponent).slice(0, 14);
-    if(candidates.length < 2){ container.appendChild(el('div','empty','Not enough qualifying players yet.')); return; }
-
-    const combos = [];
-    for(let i=0;i<candidates.length;i++){
-      for(let j=i+1;j<candidates.length;j++){
-        if(candidates[i].team===candidates[j].team) continue; // skip trivial same-team stack
-        const eventA = window.gwSchedule?.[candidates[i].team]?.eventId;
-        const eventB = window.gwSchedule?.[candidates[j].team]?.eventId;
-        if(eventA && eventB && eventA===eventB) continue; // keep it cross-game like the reference product
-        const legs2 = [candidates[i], candidates[j]];
-        combos.push({ legs: legs2, score: (legs2[0].score+legs2[1].score)/2 });
-      }
-    }
-    combos.sort((a,b)=> b.score-a.score);
-    const top2leg = combos.slice(0,4);
-
-    // 3-legs are built by adding a third player to each top pair, so the same three players can
-    // come out of different pairs (A+B then C, A+C then B…). Key each trio by its sorted player
-    // ids and keep it only once.
-    const combos3 = [], seen3 = new Set();
-    for(let i=0;i<top2leg.length;i++){
-      for(let k=0;k<candidates.length;k++){
-        const c = candidates[k];
-        if(top2leg[i].legs.some(l=>l.id===c.id)) continue;
-        const usedEvents = top2leg[i].legs.map(l=> window.gwSchedule?.[l.team]?.eventId);
-        const cEvent = window.gwSchedule?.[c.team]?.eventId;
-        if(usedEvents.includes(cEvent)) continue;
-        const legs3 = [...top2leg[i].legs, c].sort((a,b)=> b.score - a.score);
-        const key = legs3.map(l=> l.id).sort().join('|');
-        if(seen3.has(key)) continue;
-        seen3.add(key);
-        combos3.push({ legs: legs3, score: legs3.reduce((s,l)=>s+l.score,0)/legs3.length });
-      }
-    }
-    combos3.sort((a,b)=> b.score-a.score);
-    const top3leg = combos3.slice(0,3);
-
-    [...top2leg, ...top3leg].sort((a,b)=> b.score-a.score).forEach((combo,i)=>{
-      const card = el('div','parlay-card');
-      const tags = [...new Set(combo.legs.map(l=>l.reason.split(' + ')[0]))];
-      card.innerHTML = `
-        <div class="head">
-          <span>#${i+1} <span class="tag2">${combo.legs.length}-LEG</span> <span class="tag2">CROSS-GAME</span></span>
-          <span class="score">${combo.score.toFixed(1)}</span>
-        </div>
-        ${combo.legs.map(l=>`<div class="parlay-leg">${l.name} <span class="sub">(${l.team} · ${l.pos})</span></div>`).join('')}
-        <div class="parlay-reason">${tags.join(' + ')}</div>
-      `;
-      container.appendChild(card);
+    const pool = list.filter(p=> p.opponent && !isOut(p)).slice(0, MATCHUP_POOL).map(p=> ({ p, mu: matchupOf(p) }));
+    pool.sort((a,b)=> ((b.mu ? b.mu.pct : -1) - (a.mu ? a.mu.pct : -1)) || (b.p.score - a.p.score));
+    if(!pool.length){ container.appendChild(el('div','empty','No qualifying players yet this week.')); return; }
+    pool.forEach((x, i)=>{
+      const p = x.p, mu = x.mu;
+      const row = el('div', 'edge-row card-row');
+      const chip = mu ? `MATCHUP ${mu.pct}` : 'MATCHUP —';
+      row.innerHTML = cardRowHtml(p, i+1, fmtScore(p.score), p.flag ? flagBadge(p.flag) : '', chip);
+      if(mu) row.querySelector('.reason-line')?.insertAdjacentHTML('afterend', `<div class="meta mu-line">${mu.text}</div>`);
+      row.addEventListener('click', ()=> toggleInline(row, b=> renderEdgeDetail(p, b)));
+      container.appendChild(row);
     });
   }
 
@@ -5477,22 +5457,12 @@
     PICK_MARKETS.forEach(c=> boards[c].slice(0, PICKS.perMarket).forEach((p, i)=> { if(p.score >= PICKS.minScore) top.push({ p, cat: c, rank: i + 1 }); }));
     top.sort((a,b)=> b.p.score - a.p.score); top = top.slice(0, PICKS.top);
     const cc = boards.anytd.filter(p=> p.cheatCode && p.tdProb >= 0.25).slice(0, 6);   // Cheat Code with a real TD chance
-    // one 2-leg Any TD parlay from different games: the two best TD probabilities
-    const td = boards.anytd.filter(p=> p.tdProb != null).sort((a,b)=> b.tdProb - a.tdProb);
-    let parlay = null;
-    for(const a of td.slice(0, 8)){ const b = td.find(x=> x !== a && x.team !== a.team && x.team !== a.opponent); if(b){ parlay = [a, b]; break; } }
     let html = '';
     html += `<div class="pk-h">TOP PLAYS</div><div class="pk-sub">Ranked by VAULT score across Any TD, Receptions, Rec Yards, Rush Yards, Pass Yards and Pass TDs.</div>`;
     html += top.length ? `<div class="pk-grid">${top.map(x=> pickCardHtml(x.p, x.cat, x.rank)).join('')}</div>` : '<div class="empty">No qualifying plays yet this week.</div>';
     if(cc.length){
       html += `<div class="pk-h">CHEAT CODE</div><div class="pk-sub">Both of our touchdown signals agree: a real red-zone role, and fewer TDs so far than his chances say he should have. Only those with a 25%+ TD chance.</div>`;
       html += `<div class="pk-grid">${cc.map(p=> pickCardHtml(p, 'anytd', 0)).join('')}</div>`;
-    }
-    if(parlay){
-      const pr = parlay[0].tdProb * parlay[1].tdProb;
-      html += `<div class="pk-h">BEST 2-LEG TD PARLAY</div><div class="pk-sub">The two highest TD chances from different games.</div>
-        <div class="pk-parlay">${parlay.map(p=> `<div class="leg"><span>${p.name} <small style="color:var(--text-dim)">${p.team}</small> anytime TD</span><span>${Math.round(p.tdProb*100)}%</span></div>`).join('')}
-        <div class="tot">Both hit about <b>${Math.round(pr * 100)}%</b> of the time if the legs are independent · fair odds <b>${americanOdds(pr)}</b>. Take it only at a better price than that.</div></div>`;
     }
     html += `<div class="pk-note">Scores rank players against the league for this week (100 = best). TD chances come from the Any TD model; "fair odds" is that chance as a price, so a book offering more than that is value by our numbers. Every score is explained in METRICS.</div>`;
     box.innerHTML = html;
@@ -6784,6 +6754,7 @@
     const sc = 100 - l.gr.score;
     return Object.assign({ score: sc }, letterFor(sc));
   }
+  const NBA_TOP_VALUE = 15;
   const parlayProb = legs=> legs.reduce((t, l)=> t * l.prob, 1);
   const parlayDec = legs=> legs.reduce((t, l)=> t * l.price.dec, 1);
   const parlayEv = legs=> parlayProb(legs) * parlayDec(legs) - 1;   // expected return per $1, at the worst prices
@@ -6798,41 +6769,26 @@
         .finally(() => { parlayLoading = null; });
       if ((await parlayLoading) === 'err') return;
     }
-    const cand = propLegs().slice(0, 14);
-    box.innerHTML = `<div class="nba-status">Built for <b>value, not safety</b>: each leg is a prop where our chance beats the price by <b>4+ points</b>, and parlays are ranked by <b>expected return</b>. Legs need 24+ projected minutes; projections 30%+ off the line are skipped (usually a role change). ESPN doesn't say which of its two prices is the over, so every leg is measured against the <b>more expensive</b> one, and the payouts shown are the least you'd get. Lines and prices are DraftKings via ESPN (free). One leg per game, no player in more than 2 parlays.</div>`;
-    if (cand.length < 2) { box.insertAdjacentHTML('beforeend', `<div class="empty">${slate.games.some(g => propsCache[g.id]) ? 'Not enough qualifying legs on this slate yet.' : noPropsMessage()}</div>`); return; }
-    const combos2 = [];
-    for (let i = 0; i < cand.length; i++) for (let j = i + 1; j < cand.length; j++) {
-      if (cand[i].gameId === cand[j].gameId) continue;
-      combos2.push({ legs: [cand[i], cand[j]], score: parlayEv([cand[i], cand[j]]) });
-    }
-    combos2.sort((a, b) => b.score - a.score);
-    const top2 = combos2.slice(0, 12);
-    const combos3 = [], seen = new Set();
-    top2.forEach(c => cand.forEach(x => {
-      if (c.legs.some(l => l.gameId === x.gameId)) return;
-      const legs = [...c.legs, x].sort((a, b) => b.score - a.score);
-      const key = legs.map(l => l.r.a.id).sort().join('|');
-      if (seen.has(key)) return; seen.add(key);
-      combos3.push({ legs, score: parlayEv(legs) });
-    }));
-    combos3.sort((a, b) => b.score - a.score);
-    // pick the best combos while no player appears in more than PARLAY.maxPerPlayer of them
-    const uses = {}, all = [];
-    const take = (list, max) => { let n = 0; for (const c of list) { if (n >= max) break;
-      if (c.legs.some(l => (uses[l.r.a.id] || 0) >= PARLAY.maxPerPlayer)) continue;
-      c.legs.forEach(l => { uses[l.r.a.id] = (uses[l.r.a.id] || 0) + 1; }); all.push(c); n++; } };
-    take(combos2, 4); take(combos3, 3);
-    all.sort((a, b) => b.score - a.score);
-    if (!all.length) { box.insertAdjacentHTML('beforeend', '<div class="empty">Qualifying legs are all in the same game, so there are no cross-game parlays tonight.</div>'); return; }
-    all.forEach((c, i) => {
-      const card = document.createElement('div'); card.className = 'parlay-card';
-      const tags = [...new Set([].concat(...c.legs.map(l => l.why)))];
-      card.innerHTML = `
-        <div class="head"><span>#${i + 1} <span class="tag2">${c.legs.length}-LEG</span> <span class="tag2">CROSS-GAME</span></span><span class="score">EV ${c.score >= 0 ? '+' : ''}${Math.round(c.score * 100)}%</span></div>
-        ${c.legs.map(l => `<div class="parlay-leg">${esc(l.r.a.name)} <span class="nba-leg-dir ${l.over ? 'over' : 'under'}">${l.over ? 'OVER' : 'UNDER'} ${l.p.line} ${LABEL[l.p.stat]}</span>${gradeBadge(legGrade(l), true)} <span class="sub">(${esc(l.r.team.abbr)} ${l.r.home ? 'vs' : '@'} ${esc(l.r.opp.abbr)} · proj ${f1(l.projV)} · our ${Math.round(l.prob * 100)}% vs price ${Math.round(l.price.be * 100)}% · edge +${Math.round(l.edge * 100)}${l.hr && l.hr.n ? ` · L10 ${l.over ? l.hr.hits : l.hr.n - l.hr.hits}/${l.hr.n}` : ''})</span></div>`).join('')}
-        <div class="parlay-reason">Hits about <b>${Math.round(parlayProb(c.legs) * 100)}%</b> by our numbers · pays at least <b>${toAmerican(parlayDec(c.legs))}</b>${tags.length ? ' · ' + tags.join(' + ') : ''}</div>`;
-      box.appendChild(card);
+    const legs = propLegs().slice(0, NBA_TOP_VALUE);
+    box.innerHTML = `<div class="nba-status">Ranked by <b>edge</b>: how far our chance beats the chance the price implies (DraftKings via ESPN). Value, not safety. Each prop is measured against the <b>more expensive</b> of the book's two prices, so the edge shown is never overstated. Rotation players only (24+ projected minutes).</div>`;
+    if (!legs.length) { box.insertAdjacentHTML('beforeend', `<div class="empty">${slate.games.some(g => propsCache[g.id]) ? 'No props beat the price by 4+ points tonight.' : noPropsMessage()}</div>`); return; }
+    legs.forEach((l, i) => {
+      const r = l.r, mu = matchupFor(r, ['pr', 'pa'].includes(l.p.stat) ? 'pra' : l.p.stat);
+      const who = mu ? ({ G: 'guards', F: 'forwards', C: 'centers' }[mu.g] || 'his position') : '';
+      const muTxt = mu ? `${esc(r.opp.abbr)} gives up <b>${signPct(mu.idx)}</b> ${LABEL[mu.s]} to ${who} vs average · ${rankWords(mu.rank, mu.N)} of ${mu.N}` : 'No matchup data for this defense yet';
+      const hits = l.hr && l.hr.n ? (l.over ? l.hr.hits : l.hr.n - l.hr.hits) : null;
+      const row = document.createElement('div'); row.className = 'edge-row card-row';
+      row.innerHTML = `
+        <div class="rank">${i + 1}</div>
+        ${avatar(r)}
+        <div class="who"><div class="name">${esc(r.a.name)}</div>
+          <div class="chips"><span class="nba-leg-dir ${l.over ? 'over' : 'under'}">${l.over ? 'OVER' : 'UNDER'} ${l.p.line} ${LABEL[l.p.stat]}</span><span class="chip">${esc(r.team.abbr)} ${r.home ? 'vs' : '@'} ${esc(r.opp.abbr)}</span><span class="chip">proj ${f1(l.projV)}</span>${hits != null ? `<span class="chip">L10 ${hits}/${l.hr.n}</span>` : ''}</div>
+          <div class="meta mu-line">${muTxt}</div>
+          <div class="pk-edge" style="margin-top:4px"><span>our <b>${Math.round(l.prob * 100)}%</b></span><span>price <b>${Math.round(l.price.be * 100)}%</b>${l.price.american ? ` (${l.price.american > 0 ? '+' : ''}${l.price.american})` : ''}</span></div></div>
+        <div class="badges">${gradeBadge(legGrade(l), true)}</div>
+        <div><span class="score">+${Math.round(l.edge * 100)}<span class="unit">EDGE</span></span></div>`;
+      row.addEventListener('click', () => toggleDetail(row, r));
+      box.appendChild(row);
     });
   }
 
@@ -6874,19 +6830,6 @@
     if (legs.length) {
       html += `<div class="pk-h">BEST VALUE PROPS</div><div class="pk-sub">Ranked by edge: how far our chance beats the chance the price implies (DraftKings via ESPN). Value, not safety, so expect some 55% shots. Each is measured against the more expensive of the book's two prices, so the edge is never overstated.</div>`;
       html += `<div class="pk-grid">${legs.map((l, i)=> nbaPickCard(l, i)).join('')}</div>`;
-      // best 2-leg parlay: the highest expected return from two different games
-      let best = null;
-      for (let i = 0; i < legs.length; i++) for (let j = i + 1; j < legs.length; j++) {
-        if (legs[i].gameId === legs[j].gameId) continue;
-        const ev = parlayEv([legs[i], legs[j]]); if (!best || ev > best.ev) best = { a: legs[i], b: legs[j], ev };
-      }
-      if (best) {
-        const a = best.a, b = best.b, pr = a.prob * b.prob, dec = parlayDec([a, b]);
-        const legTxt = l=> `${esc(l.r.a.name)} <small style="color:var(--text-dim)">${esc(l.r.team.abbr)}</small> ${l.over ? 'over' : 'under'} ${l.p.line} ${LABEL[l.p.stat]}`;
-        html += `<div class="pk-h">BEST VALUE 2-LEG PARLAY</div><div class="pk-sub">The pair from different games with the highest expected return.</div>
-          <div class="pk-parlay"><div class="leg"><span>${legTxt(a)}</span><span>${Math.round(a.prob*100)}%</span></div><div class="leg"><span>${legTxt(b)}</span><span>${Math.round(b.prob*100)}%</span></div>
-          <div class="tot">Both hit about <b>${Math.round(pr*100)}%</b> of the time by our numbers · pays at least <b>${toAmerican(dec)}</b> · expected return <b>${best.ev >= 0 ? '+' : ''}${Math.round(best.ev*100)}%</b> per $1. Our fair price is ${pr >= 0.5 ? '-' + Math.round(pr/(1-pr)*100) : '+' + Math.round((1-pr)/pr*100)}; anything longer is value.</div></div>`;
-      }
     } else {
       // no lines yet (or nothing qualifies): best situations by grade, projection only
       const spots = [];
