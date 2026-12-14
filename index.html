@@ -1129,8 +1129,8 @@
   <section id="view-tddebt" class="view">
     <div class="panel-title"><h2>TD DEBT BOARD</h2><div class="rule"></div><span class="tag" id="tdd-tag">premium · expected TDs vs TDs scored</span></div>
     <div class="key-box" style="font-size:.74rem;">
-      Every touch is priced by where it happened. <b>TD Debt</b> = expected TDs minus TDs actually scored. Big positive: the ball keeps finding him in scoring spots and the TDs are due.
-      Big negative: he has scored more than their touches support, so expect regression. Click a player for the zone-by-zone breakdown.
+      Every touch is priced by where it happened. <b>TD Debt</b> = expected TDs minus TDs actually scored. Big positive: he's been in scoring spots more than his TD total shows. Big negative: he's scored more than his touches support.
+      <b>It describes the past only.</b> This season, debt didn't predict next week's TDs (players scored at their touch-based rate either way), so it isn't used in the VAULT score. Click a player for the zone-by-zone breakdown.
     </div>
     <div class="search-row">
       <select id="tdd-scope" style="background:var(--bg-panel);border:1px solid var(--grid-line);color:var(--text-hi);font-family:var(--font-body);padding:.7em .9em;">
@@ -1263,7 +1263,7 @@
       <div class="metric-card">
         <h3>VAULT Score</h3>
         <p>The 0–100 number on every card. <b>Any TD</b> is built from a touchdown probability (see the next card). Every other category ranks a player against everyone at the same positions.</p>
-        <div class="metric-formula">Any TD: score = 1.3 × TD% + 2 per tag + 2 if DUE (max 99.9)<br>Other categories: score = average of the 4 component percentiles</div>
+        <div class="metric-formula">Any TD: score = 1.3 × TD% + 2 per tag (max 99.9)<br>Other categories: score = average of the 4 component percentiles</div>
         <ul>
           <li>Each category has its own 4 components (listed below). Outside Any TD they're weighted equally at 25%.</li>
           <li>A component bar is a percentile: 90 means better than 90% of comparable players. The number beside it is the raw stat, e.g. "53.2% · 92nd pctl".</li>
@@ -1311,7 +1311,7 @@
         <h3>Reason line &amp; form stat</h3>
         <p>The small text under a player's name and under their score.</p>
         <ul>
-          <li><b>Reason line</b> (yellow): what's driving the score. For Any TD, up to three of: Elite Red Zone Role, High Volume, Shootout Script, Soft Matchup, Due For TD. For other categories, their two highest-ranked components, such as "Carry Share + Ground Form".</li>
+          <li><b>Reason line</b> (yellow): what's driving the score. For Any TD, up to three of: Elite Red Zone Role, High Volume, Shootout Script, Soft Matchup. For other categories, their two highest-ranked components, such as "Carry Share + Ground Form".</li>
           <li><b>Form stat</b> under the score: for Any TD, their TD probability this week (e.g. "51% TD"). For other categories, a production read such as "74.5 YDS/GM".</li>
         </ul>
       </div>
@@ -1321,10 +1321,9 @@
         <p>One flag at most per player, checked in this order. All need 4+ games played, since a few games of touchdown luck is mostly noise.</p>
         <ul>
           <li><span class="flag-badge breakout">BREAKOUT</span> Their last 2 games beat their earlier average in EPA (by more than 1.0) and their opportunity is rising, but their season opportunity is still below the 75th percentile, so he isn't already a known workhorse.</li>
-          <li><span class="flag-badge due">DUE</span> Their TD debt is above the bar (see TD Debt). Touches say more TDs are coming. Without play-by-play loaded: top-35% opportunity but bottom-35% TD rate.</li>
           <li><span class="flag-badge inactive">OUT 3 GMS</span> The team's last 2+ games went by without them in the box score (injured, inactive or a healthy scratch). They're left off the VAULT, BEST MATCHUPS and TD Debt until they play again, even if they're not on the injury report; My List and Players still show them with this tag. Their RESEARCH chart and game log mark those weeks as DNP (byes are skipped).</li>
           <li><span class="flag-badge roledown">▼ ROLE DOWN</span> / <span class="flag-badge roleup">▲ ROLE UP</span> Shown alongside the flag above. Their share of offensive snaps over the team's last 2 games moved 20+ points from their earlier average, with each of those games at least 12 points the same way and both games played. ROLE DOWN also needs 40%+ before and under 60% now; ROLE UP needs under 65% before and 50%+ now, so an every-down player going 80% to 95% isn't flagged. Volume inputs (touches, shares, red-zone and goal-line work) move three-quarters of the way to the new snap share (e.g. 80% → 40% of snaps scales them ×0.63), kept between ×0.4 and ×1.6. A ROLE DOWN player can't get CHEAT CODE. Skipped when they carry an injury designation, since the drop may be the injury. Snap counts come from Pro Football Reference via nflverse and update after each week's games, so a benching announced midweek shows up after the next game.</li>
-          <li><span class="flag-badge over">OVERPERFORMING</span> Scored more than their touches support (debt below minus the bar). Expect regression. Without play-by-play: top-20% TD rate on middling opportunity.</li>
+          <li><b>No DUE / OVERPERFORMING flags.</b> They were based on TD debt, and across this season's games a player's TD debt had no relationship to how many TDs he scored the next week once his touches were counted (correlation about 0.00). Players with big debt scored right at their expected rate. TD debt stays on the TD Debt research board as a description of the past, not a prediction.</li>
           <li><b>SURGING / COOLING / STEADY</b> (Rankings, when no flag): recent EPA more than +1.5 above, more than 1.5 below, or near their earlier average.</li>
         </ul>
       </div>
@@ -1336,8 +1335,7 @@
           <li><b>Zones:</b> goal line (inside the 5), red zone (6–20), fringe (21–40), open field. Carries and targets are counted separately.</li>
           <li><b>Expected TDs (xTD)</b> = sum of those priced touches. <b>TD Debt</b> = xTD minus TDs actually scored.</li>
           <li>Positive debt: the ball finds him in scoring spots more than the scoreboard shows. Negative: he has scored more than their looks support.</li>
-          <li>The bar for DUE / OVERPERFORMING is <b>2.5 − 0.15 × games played</b>, never below 1.0, so it gets easier to trigger as the sample grows.</li>
-          <li>The <b>CHEAT CODE</b> badge needs <b>both</b> signals: (1) TD debt above 1.0, and (2) a real red-zone role: goal-line + red-zone share of their touches in the top 20% of their group <b>and</b> at least 6 of those touches on the season (3 in the last-3-games view). Click it to jump to the zone table, which shows which signals he has.</li>
+          <li>The <b>CHEAT CODE</b> badge (Any TD) needs <b>both</b> signals: (1) a real red-zone role: goal-line + red-zone share of their touches in the top 20% of their group <b>and</b> enough of those touches to back it up, and (2) a <b>soft TD matchup</b>: the opponent ranks top 8 in TDs allowed to that role. It used TD debt instead of the matchup until Dec 2026.</li>
           <li>Needs the play-by-play file, a bigger download that finishes loading a moment after the rest.</li>
         </ul>
       </div>
@@ -3578,19 +3576,20 @@
       p.formStat = def.formStat(p);
       p.reason = p.components.slice().sort((a,b)=>b.pct-a.pct).slice(0,2).map(c=>c.label).join(' + ');
 
-      // Cheat Code: real signals only counted when the play-by-play data is loaded. The badge needs
-      // BOTH: (1) TD debt above 1.0, and (2) a real red-zone role, meaning their goal-line + red-zone
-      // share is top 20% of their group AND he has the raw volume behind it (CHEAT_MIN_RZ touches),
-      // so a backup with 2 red-zone looks out of 5 touches can't qualify on share alone.
+      // Cheat Code (Any TD only, set in applyAnyTdModel): BOTH (1) a real red-zone role, meaning their
+      // goal-line + red-zone share is top 20% of their group AND he has the raw volume behind it
+      // (CHEAT_MIN_RZ touches), so a backup with 2 red-zone looks out of 5 touches can't qualify on
+      // share alone, and (2) a soft TD matchup this week. TD debt used to be signal (2); it was
+      // dropped in Dec 2026 because it didn't predict the next week's TDs (see METRICS).
       const rzTouches = p.zoneBreakdown ? p.zoneBreakdown.filter(z=> z.key==='goalline' || z.key==='redzone').reduce((t,z)=> t + z.carries + z.targets, 0) : 0;
       const pRedZoneShare = percentileRank(redZoneShareVals, redZoneShareVals[idx]);
       p.cheatSignals = {
-        debt: p.tdDebt !== undefined && p.tdDebt > 1.0,
+        matchup: false,
         rz: pRedZoneShare >= 80 && rzTouches >= CHEAT_MIN_RZ[scope === 'last3' ? 'last3' : 'season'],
         rzTouches, rzPct: pRedZoneShare
       };
-      p.cheatCodeCount = (p.cheatSignals.debt ? 1 : 0) + (p.cheatSignals.rz ? 1 : 0);
-      p.cheatCode = p.cheatCodeCount === 2 && !(p.roleDown && ROLE.applyToScore);   // a demoted player's red-zone role is gone
+      p.cheatCodeCount = p.cheatSignals.rz ? 1 : 0;
+      p.cheatCode = false;
 
       // Flags need real sample size to mean anything — TD scoring especially is high-variance
       // game to game, so under 4 games played, a flag is more likely noise than signal. The
@@ -3598,12 +3597,12 @@
       // is nothing, the same swing after 10 games is real, so it shouldn't take an equally easy
       // bar to trigger at both points.
       const seasonGames = p.seasonGames;
-      const tdDebtThreshold = Math.max(1.0, 2.5 - seasonGames*0.15);
       p.flag = null;
       if(seasonGames >= 4){
         if(p.oppTrend > 0 && p.trend > 1.0 && p.pFullOpp < 75){ p.flag = 'breakout'; }
-        else if(p.tdDebt !== undefined ? p.tdDebt > tdDebtThreshold : (p.pFullOpp >= 65 && p.pTdRate <= 35)){ p.flag = 'due'; }
-        else if(p.tdDebt !== undefined ? p.tdDebt < -tdDebtThreshold : (p.pTdRate >= 80 && p.pFullOpp <= 50)){ p.flag = 'over'; }
+        // DUE / OVERPERFORMING (TD debt above / below the bar) were removed in Dec 2026: across this
+        // season's games, a player's TD debt had no relationship to his TDs the next week once his
+        // touches were accounted for (correlation ≈ 0.00), so the flags were noise.
       }
     });
 
@@ -3720,8 +3719,13 @@
 
       p.tags = tags;
       const fired = tags.filter(t=> t.on).length;
-      const due = p.flag === 'due';
-      p.score = Math.round(Math.min(99.9, 130 * p.tdProb + 2 * fired + (due ? 2 : 0)) * 10) / 10;
+      p.score = Math.round(Math.min(99.9, 130 * p.tdProb + 2 * fired) * 10) / 10;
+      // Cheat Code: real red-zone role + a soft TD matchup (top-8 in TDs allowed to that role)
+      if(p.cheatSignals){
+        p.cheatSignals.matchup = !!(d && d.rank <= 8);
+        p.cheatCodeCount = (p.cheatSignals.rz ? 1 : 0) + (p.cheatSignals.matchup ? 1 : 0);
+        p.cheatCode = p.cheatCodeCount === 2 && !(p.roleDown && ROLE.applyToScore);   // a demoted player's red-zone role is gone
+      }
       p.formStat = `${Math.round(p.tdProb*100)}% TD`;
       p.roleNote = d ? tags.find(t=> t.key==='weak').why : null;
 
@@ -3731,7 +3735,6 @@
       if(usage >= 0.45) why.push('High Volume');
       if(env >= 1.12) why.push('Shootout Script');
       if(d && d.rank <= 8) why.push('Soft Matchup');
-      if(due && p.tdDebt !== undefined) why.push(`Due For TD (Debt +${p.tdDebt.toFixed(1)})`);
       if(p.roleDown) why.unshift('Role Down');
       else if(p.roleUp) why.unshift('Role Up');
       p.reason = why.length ? why.slice(0,3).join(' + ') : 'Low Scoring Role';
@@ -4128,7 +4131,8 @@
       <div class="cheat-explain">Their touches priced by where they happen: positive debt means the ball has found
         him in scoring spots more than the scoreboard shows. Due to convert.</div>
       ${p.cheatSignals ? `<div class="cheat-explain">
-        ${p.cheatSignals.debt ? '✅' : '⬜'} TD debt above 1.0 (${p.tdDebt>=0?'+':''}${p.tdDebt.toFixed(1)})<br>
+        ${p.cheatSignals.matchup ? '✅' : '⬜'} Soft TD matchup: ${p.defRank ? `${p.opponent} is ${ordinal(p.defRank)} in TDs allowed to this role (needs top 8)` : 'no matchup data'}<br>
+
         ${p.cheatSignals.rz ? '✅' : '⬜'} Red-zone role: ${p.cheatSignals.rzTouches} goal-line + red-zone touches (needs ${CHEAT_MIN_RZ[$('#edge-scope').value === 'last3' ? 'last3' : 'season']}), share in the top ${Math.max(1, 100 - Math.round(p.cheatSignals.rzPct))}% of their group (needs top 20%)<br>
         ${p.cheatCode ? '<b style="color:var(--cyan)">Both signals: CHEAT CODE.</b>' : 'Cheat Code needs both.'}
       </div>` : ''}
@@ -5461,7 +5465,7 @@
     html += `<div class="pk-h">TOP PLAYS</div><div class="pk-sub">Ranked by VAULT score across Any TD, Receptions, Rec Yards, Rush Yards, Pass Yards and Pass TDs.</div>`;
     html += top.length ? `<div class="pk-grid">${top.map(x=> pickCardHtml(x.p, x.cat, x.rank)).join('')}</div>` : '<div class="empty">No qualifying plays yet this week.</div>';
     if(cc.length){
-      html += `<div class="pk-h">CHEAT CODE</div><div class="pk-sub">Both of our touchdown signals agree: a real red-zone role, and fewer TDs so far than his chances say he should have. Only those with a 25%+ TD chance.</div>`;
+      html += `<div class="pk-h">CHEAT CODE</div><div class="pk-sub">Both of our touchdown signals agree: a real red-zone role, and a defense that gives up a lot of TDs to his role. Only those with a 25%+ TD chance.</div>`;
       html += `<div class="pk-grid">${cc.map(p=> pickCardHtml(p, 'anytd', 0)).join('')}</div>`;
     }
     html += `<div class="pk-note">Scores rank players against the league for this week (100 = best). TD chances come from the Any TD model; "fair odds" is that chance as a price, so a book offering more than that is value by our numbers. Every score is explained in METRICS.</div>`;
